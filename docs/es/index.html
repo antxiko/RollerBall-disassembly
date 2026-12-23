@@ -1,0 +1,99 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roller Ball - desensamblado comentado</title>
+<style>
+:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
+  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;
+  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}
+:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;
+  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;
+  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;
+  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:0 auto}
+.n{max-width:68ch}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+header.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  padding:4rem 0 2rem;text-align:center}
+header.top img{width:min(100%,642px)}
+.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}
+.claim b{color:var(--tinta);font-weight:400}
+.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}
+.ficha b{color:var(--rojo);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}
+nav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  margin-bottom:1rem}
+section{margin-top:4.5rem;scroll-margin-top:1rem}
+section>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;
+  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}
+.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cifra{background:var(--panel);padding:1.1rem}
+.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
+.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}
+.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}
+.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}
+.hall p{margin:0 0 1rem}
+pre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;
+  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}
+.par{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}
+.par figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;
+  overflow-x:auto}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}
+th{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;color:var(--oro)}
+.nivel{margin-top:2rem}
+.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.nivel em{color:var(--cyan);font-style:normal}
+.sep{color:var(--suave);margin:0 .6rem}
+.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}
+.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;
+  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}
+.dir{font-variant-numeric:tabular-nums;color:var(--verde)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
+  color:var(--suave);font-size:12px}
+
+/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un
+   100% mal leido hace mas dano que no ponerlo. */
+.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;
+  padding:1rem 1.2rem;max-width:900px;border-radius:4px}
+.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;margin:1.5rem 0}
+.galeria figure{margin:0}
+.galeria img{width:100%;height:auto;image-rendering:pixelated;
+  border:1px solid var(--linea);border-radius:3px}
+.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
+td audio{min-width:270px}
+audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
+</style>
+<header class="top">
+  <img src="data:image/png;base64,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" alt="Roller Ball">
+  <p class="claim">Un pinball de <b>cuatro pantallas de alto</b> en 16 KB. Aqu&iacute; est&aacute; la mesa entera, lo que hace cada cosa que hay en ella y la f&iacute;sica de la bola, reproducida paso a paso. Y sus secretos: <b>una trampa contra las copias que estropea el propio programa</b>, dos fallos en los rebotes y una tecla que calla la demostraci&oacute;n.</p>
+  <p class="ficha">HAL Laboratory - <b>(c) 1984</b> - por <b>Satoshi Matsuoka</b> - <b>16 KB</b> - <b>MSX</b> - Volcado <b>44baa180...</b></p>
+</header>
+<p class="ficha" style="border:1px solid var(--oro);padding:.8em 1em;margin:1.5em 0">
+<b>Aqu&iacute; no hay capturas de otro emulador.</b> Cada imagen sale de <b>leer la ROM</b> o de <b>ejecutarla</b> en un Z80 escrito en Python. Donde se ha puesto la bola a mano, se dice.</p>
+<nav><a href="EL-JUEGO.html">El juego</a><a href="LA-MESA.html">La mesa</a><a href="LOS-TEXTOS.html">Los textos</a><a href="EL-SONIDO.html">El sonido</a><span style="opacity:.35">|</span><a href="SECRETOS-Y-FALLOS.html">Secretos y fallos</a><span style="opacity:.35">|</span><a href="LA-FISICA.html">La f&iacute;sica</a><a href="POR-DENTRO.html">Por dentro</a><a href="../" style="margin-left:auto;color:var(--oro)">In English</a></nav>
+<section id="numbers">
+  <h2>El cartucho en cifras</h2>
+  <div class="cifras"><div class="cifra"><b>100 %</b><span>del binario explicado</span></div><div class="cifra"><b>529</b><span>rutinas y etiquetas</span></div><div class="cifra"><b>47,8 %</b><span>del listado comentado</span></div><div class="cifra"><b>8.083</b><span>bytes de código</span></div><div class="cifra"><b>8.301</b><span>bytes de datos</span></div><div class="cifra"><b>0</b><span>bytes sin identificar</span></div></div>
+</section>
+<section id="pages"><h2>Lo que hay dentro</h2><div class="hall"><h3>El juego</h3><ul><li><a href="EL-JUEGO.html">El juego</a>: los mandos, los niveles, el lanzamiento y el bono.</li><li><a href="LA-MESA.html">La mesa</a>: todo lo que hay en ella, una cosa tras otra, con sus puntos.</li><li><a href="LOS-TEXTOS.html">Los textos</a>: todo lo que escribe, traducido, y los nombres.</li><li><a href="EL-SONIDO.html">El sonido</a>: los 31 sonidos, en MP3.</li></ul></div><div class="hall"><h3>Curiosidades</h3><ul><li><a href="SECRETOS-Y-FALLOS.html">Secretos y fallos</a>: la trampa contra las copias, los rebotes que leen donde no es y lo que se qued&oacute; dentro.</li></ul></div><div class="hall"><h3>Por dentro</h3><ul><li><a href="LA-FISICA.html">La f&iacute;sica</a>: c&oacute;mo encuentra la bola la pared, rebota y la golpea un flipper.</li><li><a href="POR-DENTRO.html">Por dentro</a>: rehacer la ROM, la memoria, la mesa en 763 bytes y las herramientas.</li></ul></div></section>
+<footer><p>Esto es trabajo de documentación y preservación: el código y los gráficos siguen siendo de sus autores y de HAL Laboratory, y la imagen del cartucho no se distribuye.</p></footer>

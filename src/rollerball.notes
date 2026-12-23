@@ -1,0 +1,2978 @@
+D 0x8000 0x8010 cabecera  "AB" y la direccion de INIT, 0x8010
+F 0x8000 2,w1,12
+B 0x8010 ===== ARRANQUE Y BUCLE =====
+B 0x8010 El juego: una mesa de pinball de cuatro pantallas de alto. La bola va por ella punto a punto, y la pantalla salta 20 filas cuando sale por arriba o por abajo.
+B 0x8010 La memoria: C800-C9FF, los cuadrados de 0 a 255 (byte bajo y byte alto); CA00, arcotangentes; CB00, senos; CC00-CCAD, el calculo de los choques; CCAE, la bola corrida en sus ocho posturas; CD3E, los dos flippers; CD5B y CDD9, sus 21 posturas; CE57, los 256 dibujos de casilla; D657, el mapa de los choques, de 96 filas por 32; E257-E3AA, las variables; E3AB, la mesa que se ve; EEAB-EED1, el sonido.
+B 0x8010 Los angulos van de 0 a 255 en una vuelta. Las velocidades son un byte con signo por eje, en 64 partes de punto por paso. Los puntos se guardan divididos entre diez: el ultimo cero se pinta siempre.
+L 0x8010 arranque  INIT. No vuelve a la BIOS
+C 0x8010 la pila
+C 0x8014 tablas, variables, SCREEN 2 y el gancho de la interrupcion
+L 0x8017 al_titulo
+C 0x8017 el titulo, hasta que se pulsa un boton o pasan 900 cuadros
+C 0x801A 0, partida; FF, demostracion
+C 0x801D nadie ha pulsado: a la demostracion
+C 0x8020 la pantalla del titulo sin los creditos
+L 0x8023 al_menu
+C 0x8023 jugadores y nivel
+C 0x8026 nadie elige: al titulo
+C 0x802A 0: se juega de verdad
+L 0x802D empieza
+C 0x802D prepara la mesa, los marcadores y la primera bola
+L 0x8030 bucle  Una vuelta por cuadro
+C 0x8030 la bola: de tres a siete pasos segun el nivel
+C 0x8033 cuenta atras desde que se pierde la bola
+C 0x8037 en juego
+C 0x8038 nada que contar
+C 0x803A a los 35 cuadros de perderla
+C 0x803E el aviso, quitado
+C 0x8043 calla todo
+C 0x8047 uno menos
+C 0x8048 a los 120: fin de la bola
+L 0x804A sigue_bucle
+C 0x804A los relojes de la mesa
+C 0x804D STOP para el juego, y la trampa contra las copias
+C 0x8050 jugando?
+C 0x8054 si
+C 0x8056 en la demostracion, cualquier boton
+C 0x8059 ninguno
+C 0x805C la pantalla del titulo, y al menu
+L 0x8061 espera_cuadro
+C 0x8061 espera a la interrupcion y pone la bola
+L 0x8066 bola_perdida
+C 0x8066 cuenta el bono y pasa el turno
+C 0x8069 0: se ha acabado
+C 0x806C otra bola: la mesa, como nueva
+L 0x8071 mueve_bola  Los pasos de la bola en este cuadro
+C 0x8071 FF en la demostracion
+C 0x8075 cuatro pasos
+C 0x8079 el nivel, de 0 a 3
+C 0x807C PRO?
+C 0x8080 uno mas para PRO
+L 0x8081 mueve_pasos
+C 0x8081 tres, cuatro, cinco o siete
+L 0x8083 mueve_pon_pasos
+B 0x8086 ===== UN PASO DE LA BOLA =====
+L 0x8086 paso_bola
+C 0x8086 la bola, retenida en un hoyo?
+C 0x808B no
+C 0x808D se cuenta un cuadro, no un paso
+C 0x8090 solo en el ultimo
+C 0x8095 un cuadro menos
+C 0x8096 todavia presa
+C 0x8099 sale disparada
+L 0x809C paso_avanza
+C 0x809C E257 y E259: columna y alto, con 8 bits de fraccion
+C 0x809F L, velocidad de lado; E, de alto
+C 0x80A2 el signo
+C 0x80A9 velocidad por cuatro: 64 es un punto
+C 0x80AC mas donde estaba
+C 0x80B1 la nueva columna
+C 0x80B5 lo mismo con el alto
+C 0x80BC el nuevo alto
+C 0x80C1 cuantas veces ha vuelto al mismo punto
+C 0x80C5 donde queda, para comparar
+C 0x80CC y ya esta alli
+L 0x80CF paso_choques
+C 0x80CF los puntos de la bola que tocan algo
+L 0x80D2 paso_contacto
+C 0x80D2 de uno en uno, desde el ultimo
+C 0x80D6 no queda ninguno
+C 0x80D9 en que angulo esta la pared
+C 0x80DC es una pared: rebote
+C 0x80DE estaba metida: se ha apartado un punto
+C 0x80E2 ya ha vuelto una vez: basta
+C 0x80E4 ha vuelto al punto de partida?
+C 0x80E8 no: se miran otra vez los contactos
+C 0x80F0 apunta que ha dado la vuelta
+L 0x80F6 paso_rebote
+C 0x80F6 el rebote, y lo que haya tocado
+C 0x80F9 ha rebotado: queda otro contacto?
+L 0x80FB paso_resto
+C 0x80FB los flippers
+C 0x80FE las zonas: pasillos, hoyos y molinetes
+C 0x8101 la gravedad, cada tres pasos
+C 0x8107 otros tres
+C 0x8109 una unidad mas hacia abajo
+C 0x810D subiendo, sin tope
+C 0x8110 bajando, 63 como mucho: un punto por paso
+L 0x8116 paso_pon_velocidad
+L 0x8119 paso_salida
+C 0x8119 se sale de la pantalla?
+C 0x811C el alto
+C 0x811D 187: por abajo
+C 0x8121 menos de 5: por arriba
+C 0x8123 sube una pantalla
+L 0x8128 paso_abajo
+C 0x8128 la de mas abajo?
+C 0x812D no: baja una pantalla
+C 0x8130 198 o mas: perdida
+C 0x8134 ya se estaba contando?
+C 0x813B 120 cuadros
+C 0x813D y la bola se queda quieta
+L 0x8144 paso_baja
+L 0x8147 paso_flippers
+C 0x8147 los flippers suben o bajan
+C 0x814A otro paso
+B 0x8152 ===== LAS ZONAS =====
+L 0x8152 zonas  Mira si la bola pasa por uno de los sitios marcados de esta pantalla (0x8C9E), y llama a su rutina
+C 0x8152 CC8E dira si esta en alguno
+C 0x8156 D, columna; E, alto
+C 0x815A la lista de esta pantalla
+L 0x815D zonas_banda
+C 0x815D por encima de la primera banda?
+C 0x8160 las bandas van en orden: ya no hay mas
+C 0x8162 por debajo de su final?
+C 0x8164 si: a 8188, en medio de `cp 23`, que es un inc hl
+C 0x8166 dentro: ahora, la columna
+C 0x8167 BC contara el tramo
+C 0x816B la lista de columnas
+L 0x8170 zonas_tramo
+C 0x8171 FF: no hay mas
+C 0x8176 antes de este limite?
+C 0x8179 el tramo siguiente
+L 0x817E zonas_dentro
+C 0x817E su rutina
+C 0x8182 con el numero de tramo en BC
+L 0x8185 zonas_sigue
+C 0x8187 `inc hl` esta dentro de este cp (0x8188): se salta el puntero de la banda
+L 0x818C zonas_fin
+C 0x818C para el paso siguiente: estaba en alguna zona?
+L 0x8193 salta_hl
+L 0x8194 una_vez  La llaman todas las zonas al entrar: deja seguir solo la primera vez que la bola pisa la zona
+C 0x8194 esta en una zona
+C 0x8199 y en el paso anterior?
+C 0x819D acaba de entrar: la rutina sigue
+C 0x819E ya estaba: quita la vuelta y sale de la rutina que llama
+B 0x81A1 ===== LOS CONTACTOS =====
+B 0x81A1 La bola es un circulo de 9 por 9 puntos con 20 en el borde, numerados en redondo. Se comparan los dibujos de las casillas de debajo con el borde de la bola; cada tramo seguido de puntos que coinciden es un contacto, y cuenta el de en medio.
+L 0x81A1 contactos  Deja en CC8A cuantos hay, y de cada uno el punto del borde (CC5D), la casilla (CC67) y donde esta en el mapa (CC71, CC7B)
+C 0x81A2 la ventana, en blanco: dos columnas de 16 bytes
+C 0x81AE el acarreo de AF' dira si hay algo que tocar
+C 0x81AF la bola es su centro
+C 0x81B2 la esquina: cuatro puntos menos
+C 0x81BA su casilla en el mapa
+C 0x81BD de las cuatro casillas, la primera
+C 0x81C7 el dibujo de cada una, a la ventana
+C 0x81CA la de debajo
+C 0x81D0 la de al lado
+C 0x81D6 la otra
+C 0x81DC cuantos puntos entra en la casilla
+C 0x81E2 cada postura son 18 bytes
+C 0x81E7 la bola ya corrida
+C 0x81EC y cuantas filas
+C 0x81F6 las cuatro casillas estan vacias?
+C 0x81F7 si: ni mirarlo
+C 0x81F9 dos columnas
+L 0x81FB contactos_columna
+C 0x81FB nueve filas
+L 0x81FD contactos_fila
+C 0x81FD el borde de la bola y la pared
+C 0x8202 hay puntos en comun
+L 0x8203 contactos_fila_mas
+C 0x8207 a la otra columna de la ventana
+L 0x820E contactos_hay
+C 0x8210 nada que tocar: cero
+C 0x8214 el corro, a cero: dos vueltas de 20 puntos
+L 0x8217 contactos_limpia
+C 0x821C de abajo arriba
+C 0x8220 nueve filas
+L 0x8222 contactos_busca
+C 0x8222 los 16 puntos de la fila
+C 0x822E C, la columna
+L 0x8230 contactos_punto
+C 0x8233 no queda ninguno en la fila
+C 0x8235 el byte izquierdo, agotado?
+C 0x8239 el derecho
+C 0x823B ocho columnas mas
+L 0x823F contactos_corre
+C 0x823F el siguiente punto
+C 0x8243 a que numero del borde corresponde
+C 0x8249 donde empieza la lista de esa fila
+C 0x824E columna, numero de punto
+C 0x8252 la columna, contada desde la bola
+L 0x8258 contactos_lista
+L 0x825F contactos_numero
+C 0x825F el numero, de 0 a 19
+C 0x8261 su sitio en el corro
+C 0x8267 en cual de las cuatro casillas cae
+C 0x826E 0 o 32
+C 0x8274 la derecha: una mas
+C 0x8278 apuntado
+C 0x827C la casilla
+C 0x8281 en el corro
+C 0x8284 y en la segunda vuelta, para los tramos que pasan por el cero
+L 0x828B contactos_otra_fila
+C 0x828F cero contactos
+C 0x8290 ahora, los tramos seguidos del corro
+L 0x8297 contactos_tramo
+L 0x829B contactos_tramo_mas
+C 0x829D veinte puntos
+L 0x82A3 contactos_empieza
+C 0x82A3 el primero del tramo
+L 0x82A4 contactos_sigue
+C 0x82A7 mientras haya
+C 0x82A9 el de en medio
+L 0x82AC contactos_vuelta
+C 0x82AC entre 0 y 19
+L 0x82B4 contactos_apunta
+C 0x82B5 el tramo pasa de la vuelta?
+C 0x82BA entonces es el mismo que el primero: se cambia
+L 0x82BE contactos_guarda
+C 0x82BE el punto del borde
+C 0x82C4 que casilla ha tocado
+C 0x82CD y donde esta en el mapa
+C 0x82D7 daba la vuelta: no hay mas
+C 0x82DF un contacto mas
+L 0x82E3 contactos_fin
+L 0x82E4 contactos_cuantos
+B 0x82E8 ===== EN QUE ANGULO ESTA LA PARED =====
+L 0x82E8 pared  El contacto CC8A: en CC94, la direccion de la pared, con la bola a su izquierda. Con acarreo, la bola estaba metida y se ha apartado un punto
+C 0x82E8 el punto del borde
+C 0x82F4 guardado
+C 0x82F8 hacia que lado se tantea: 0-3
+C 0x8301 el centro de la bola
+C 0x8305 mas el coseno de ese punto
+C 0x830A el punto tocado: columna
+C 0x830F y el seno
+C 0x8314 alto
+C 0x8319 el lado
+C 0x831B +1 o -1
+C 0x831F que eje?
+C 0x8321 lados 0 y 1: a 8327, `add a,e` y `ld e,a` escondidos en el ld bc: un punto mas en alto
+C 0x8323 lados 2 y 3: un punto mas en columna
+C 0x8326 no carga nada: es el paso por encima de 0x8327
+C 0x8329 el punto de mas alla
+C 0x832F su casilla
+C 0x8333 la fila del dibujo
+C 0x8337 y el bit
+C 0x8340 tambien hay pared?
+C 0x8341 si: esta metida
+C 0x8343 la pendiente, mirando a los dos lados
+C 0x8349 cuantos puntos seguidos hay hacia uno
+C 0x8351 el lado contrario
+C 0x8354 y hacia el otro
+C 0x8358 acaban igual los dos?
+C 0x8359 si: es plana
+C 0x835C los puntos de los dos lados
+C 0x8361 mas de 16: casi plana
+C 0x8367 el angulo de una pendiente de tantos puntos
+L 0x836E pared_signo
+C 0x836E hacia que lado cae
+L 0x8373 pared_base
+C 0x8377 el angulo de la pared recta de ese lado. Fallo del juego: si se llega aqui sin pasar por 8367, D no es 0 cuando el segundo lado acaba en pared, y se lee 256 bytes mas alla, en la tabla de 8BDD
+C 0x837B mas la pendiente
+C 0x837C cero no se usa: 1 o FF, segun la velocidad
+L 0x838C pared_pon
+L 0x8391 aparta  La bola, un punto hacia fuera de la pared
+C 0x8391 donde esta
+C 0x8394 hacia el lado del que se tanteaba
+C 0x839E lados 0 y 1: a 83A3, otra vez dentro del ld bc, en alto
+C 0x83A5 un punto mas alla
+C 0x83A8 acarreo: hay que volver a mirar
+B 0x83AA ===== EL REBOTE =====
+B 0x83AA La velocidad se parte en dos: la que va contra la pared y la que va a lo largo. La primera vuelve a la mitad, o reforzada si es un boton o una goma; la segunda se queda igual.
+L 0x83AA rebota  Con acarreo, no hay rebote y se acaba el paso
+C 0x83AA el punto del borde
+C 0x83AE el angulo minimo que cabe en ese punto
+C 0x83B5 menos: no puede ser
+C 0x83B9 y el margen
+C 0x83BE cabe
+L 0x83C0 rebota_recta
+C 0x83C0 no cabe: el angulo que toca a ese punto
+L 0x83C8 rebota_choca
+C 0x83C8 no es un flipper
+C 0x83CC la bola va contra la pared?
+C 0x83CF no
+C 0x83D0 el rebote, segun la casilla que ha tocado
+C 0x83D3 la rutina de la casilla no quiere rebote
+L 0x83D4 limita  L y E, a 63 como mucho en cada sentido, y a la velocidad de la bola
+C 0x83D9 a la derecha
+C 0x83DD un punto por paso
+L 0x83E1 limita_izq
+C 0x83E1 a la izquierda
+L 0x83E7 limita_alto
+C 0x83EC hacia abajo
+L 0x83F4 limita_sube
+C 0x83F4 hacia arriba
+L 0x83FA limita_pon
+C 0x83FD sin acarreo
+L 0x83FF incidencia  En CC97, el angulo con que la bola va contra la pared, y en CC98 su velocidad. Con acarreo, no hay nada que rebotar
+C 0x83FF la velocidad
+C 0x8404 hacia donde va
+C 0x840B la pared
+C 0x840E la diferencia
+C 0x8411 paralela: solo se aparta
+C 0x8417 de 128 en adelante, se aleja
+C 0x841A la velocidad, sin direccion
+C 0x8420 7 o mas: rebota
+C 0x8423 un flipper en marcha?
+C 0x8426 al reves: con 3, acarreo quitado y sigue; con menos, acarreo puesto
+C 0x8428 el flipper que se mueve golpea igual
+C 0x842A la bola va despacio: que no se pare en un sitio llano
+C 0x842D suelo casi llano que cae a la derecha
+C 0x8431 empujoncito a la derecha
+L 0x8435 incidencia_llano
+C 0x8437 cuesta de sobra: rebota
+C 0x8438 empujoncito a la izquierda
+L 0x843A incidencia_empuja
+C 0x843A y cinco hacia arriba
+C 0x843F la pantalla de abajo?
+C 0x8447 y a la derecha del todo?
+C 0x844B columna 166: el carril de lanzar
+C 0x8450 derecha contra el muelle
+C 0x8455 el muelle: espera a que lo suelten
+C 0x8458 la velocidad de salida
+C 0x845E y no sigue con el rebote
+D 0x8463 0x8465 sobra_1  `and a` y `ret`: nadie salta aqui
+L 0x8465 descompone  CC99, la velocidad contra la pared; CC9A, a lo largo; CC9B y CC9C, hacia donde va cada una
+L 0x8468 descompone_a
+C 0x8468 el seno del angulo
+C 0x846E por la velocidad
+C 0x8475 y el coseno, un cuarto de vuelta mas alla
+C 0x8481 la otra parte
+C 0x8489 la pared
+C 0x848D perpendicular: hacia fuera
+C 0x8492 de frente o de espaldas?
+C 0x849C media vuelta
+L 0x849E descompone_pon
+L 0x84A2 choca  Que casilla ha tocado: cada clase tiene su premio y su fuerza
+C 0x84A2 la casilla de este contacto
+C 0x84AE DE, donde esta en el mapa
+C 0x84B4 el numero de casilla
+C 0x84B7 de 40 a 47: un boton redondo
+C 0x84BF de sus ocho trozos, cual
+C 0x84C4 lo que dista del primero
+C 0x84CE los siete botones
+L 0x84D1 choca_que_boton
+L 0x84DA choca_otro_boton
+L 0x84DE choca_boton
+C 0x84DF tres cuadros encendido
+C 0x84E1 con 6 de velocidad ya salta
+C 0x84E3 42 de fuerza
+C 0x84E5 1.000 puntos
+L 0x84EB choca_goma_quiza
+C 0x84EB 71, 74, 76 y 17: las gomas
+C 0x84FB los 18 trozos de goma
+L 0x84FE choca_que_goma
+L 0x8507 choca_otra_goma
+L 0x850B choca_goma
+C 0x850C cual de las ocho, para pintarla
+C 0x8510 tres cuadros
+C 0x8512 su reloj, el 12
+C 0x8514 hay que darle con 12
+C 0x8516 37 de fuerza
+C 0x8518 10 puntos
+L 0x851D choca_diana_quiza
+C 0x851D 57 y 58: las dianas que se caen
+L 0x8525 choca_diana
+C 0x8525 las quince
+L 0x8528 choca_que_diana
+L 0x8531 choca_otra_diana
+L 0x8535 choca_cae
+C 0x8536 deja de chocar
+C 0x8538 su grupo, de 0 a 4
+L 0x853E choca_puerta_quiza
+C 0x853E 26: la puerta de arriba a la derecha
+C 0x8543 hacia donde va la bola
+C 0x8548 desde dentro: es una pared
+C 0x854C hacia la izquierda: se abre
+C 0x854E y no rebota
+L 0x8551 choca_frutas_quiza
+C 0x8551 28 a 2D: las tres parejas que mueven las frutas
+C 0x8559 que ventana
+L 0x8561 choca_diana_1000_quiza
+C 0x8561 2E: la que paga cada vez mas
+C 0x8568 solo si se le da hacia la izquierda
+C 0x856A por detras, nada
+C 0x856D paga y sube
+C 0x8570 los puntos ya estan dados
+C 0x8574 reloj 22: cae en E302, que no usa nadie
+C 0x8576 al menor roce
+C 0x8578 31 de fuerza
+L 0x857C choca_diana_300_quiza
+C 0x857C 27: la verde de la pantalla de arriba
+L 0x8585 choca_fuerte  B, cuadros encendido; C, su reloj; D, con cuanta velocidad salta; E, la fuerza; HL, los puntos
+C 0x8586 un poco de azar
+C 0x858B entre -15 y 16
+C 0x8590 torcido, para que no salga siempre igual
+C 0x8591 de 1 a 126: si no, como venia
+L 0x8598 choca_calcula
+C 0x859C venia con bastante fuerza?
+C 0x85A0 no: un rebote cualquiera
+C 0x85A2 la mitad
+C 0x85A3 mas la fuerza del boton
+C 0x85A9 su reloj
+C 0x85AF encendido
+C 0x85B1 y los puntos
+L 0x85B6 choca_normal
+C 0x85B6 cada parte de la velocidad
+L 0x85B9 choca_flojo
+C 0x85BC contra la pared se pierde la mitad
+L 0x85BE choca_compone
+L 0x85C2 compone  Vuelve a juntar las dos partes. L, la que sale de la pared; devuelve la velocidad en L y E
+C 0x85C2 127 como mucho
+L 0x85C8 compone_tope
+C 0x85C9 el cuadrado de la parte a lo largo
+C 0x85CE 127 al cuadrado es 3F01
+C 0x85D8 lo que cabe hasta 127 en total
+C 0x85DC mas de lo que cabe?
+L 0x85E0 compone_suma
+C 0x85E3 hacia fuera de la pared
+C 0x85E6 su coseno: de lado
+C 0x85EF lo mismo con la otra
+C 0x85FD sumadas: de lado
+C 0x85FF ahora los senos: de alto
+C 0x8619 sumadas: de alto
+B 0x861F ===== LA PENDIENTE =====
+L 0x861F cuenta_borde  Desde el punto tocado, cuantos puntos seguidos de borde hay hacia el lado CC93. E, cuantos (15 como mucho); D, 1 si acaba en pared y 0 si acaba en hueco
+C 0x861F el punto de mas alla: tendria que ser hueco
+C 0x8626 su casilla
+C 0x862A y su bit
+C 0x8637 el punto tocado: pared
+C 0x8641 DE, la casilla de fuera; HL, la de la pared
+C 0x8642 B cuenta; C, el tope
+C 0x8645 0, hacia la derecha; 1, izquierda; 2, arriba; 3, abajo
+C 0x864F los dos dibujos
+C 0x8652 cuantos puntos hay que saltar
+C 0x8658 A, fuera; C, la pared
+L 0x865A borde_a_der_corre
+C 0x865F lo que queda de la casilla
+L 0x8668 borde_a_der_casilla
+L 0x866B borde_a_der_ocho
+L 0x866F borde_a_der_punto
+C 0x866F sigue habiendo pared?
+C 0x8671 se acaba en hueco
+C 0x8673 y fuera sigue el hueco?
+C 0x8674 no: se acaba en pared
+C 0x8676 uno mas
+C 0x8679 el tope
+C 0x867F la casilla siguiente
+L 0x8683 borde_a_izq  Lo mismo, hacia la izquierda
+C 0x8683 los dibujos
+C 0x8688 ya en el borde de la casilla
+L 0x8693 borde_a_izq_corre
+L 0x869E borde_a_izq_casilla
+L 0x86A1 borde_a_izq_ocho
+L 0x86A5 borde_a_izq_punto
+C 0x86A5 pared?
+C 0x86A9 y hueco fuera?
+C 0x86AC uno mas
+C 0x86B5 la casilla de antes
+L 0x86B9 borde_acaba
+C 0x86BD D, por que ha acabado
+L 0x86C0 borde_vert_acaba
+L 0x86C1 borde_tope
+C 0x86C4 por el tope: 0
+L 0x86C7 borde_alto  Hacia arriba o hacia abajo: el mismo bit, de fila en fila
+C 0x86CC un byte por bit
+C 0x86D2 el bit de la pared
+C 0x86DD los dos dibujos
+C 0x86E0 arriba o abajo
+C 0x86E9 al subir se entra por la fila de abajo
+L 0x86F3 borde_sube_casilla
+L 0x86F8 borde_sube
+L 0x86FB borde_sube_punto
+C 0x86FE pared?
+C 0x8701 y fuera, hueco?
+C 0x8707 uno mas
+C 0x8710 la casilla de encima: 32 menos
+C 0x8715 fallo del juego: `sbc a,a` en vez de `sbc a,0`. El byte alto queda a 0 o a FF, y la casilla se lee de la BIOS o del final de la RAM
+L 0x8720 borde_baja
+C 0x8724 al bajar se entra por la de arriba
+L 0x872D borde_baja_casilla
+L 0x8732 borde_baja_fila
+L 0x8735 borde_baja_punto
+C 0x8738 pared?
+C 0x873B y fuera, hueco?
+C 0x8741 uno mas
+C 0x874B la casilla de debajo: 32 mas
+C 0x8751 el mismo fallo, con `adc a,a`: el byte alto se dobla, y la casilla se lee de la ROM
+L 0x875C dibujo_dos_exx
+L 0x875D dibujo_dos  DE y HL, dos casillas del mapa: las cambia por la fila de sus dibujos
+C 0x875D la casilla de fuera
+C 0x8763 ocho bytes por dibujo
+C 0x876A la fila
+C 0x8770 la de la pared
+C 0x8779 su fila
+L 0x8780 dibujo_fila  HL, el byte del dibujo de la casilla A en la fila CC91
+C 0x8784 ocho bytes por dibujo
+L 0x8791 dibujo_copia  El dibujo de la casilla A, a la ventana. Acarreo en AF' si no es la 0
+C 0x8791 la 0 es el hueco
+C 0x8796 hay algo
+C 0x879B ocho bytes por dibujo
+L 0x8798 dibujo_copia_ya
+L 0x87A8 donde  L, columna, y E, alto: en HL, su casilla en el mapa de choques; en CC90 y CC91, el punto de dentro
+C 0x87A8 el punto de la casilla
+C 0x87AF la casilla
+C 0x87BE por encima de la pantalla: la fila de antes
+C 0x87C4 negativa
+L 0x87C5 donde_fila
+C 0x87C6 32 casillas por fila
+C 0x87CB la pantalla en que esta la bola
+D 0x87D1 0x87D8 sobra_2  Codigo que nadie usa: haria lo de `donde` con la fila en E y la columna en L, sin puntos (ld a,e / tres veces add a,a / ld d,l / jr 87BE)
+F 0x87D1 7
+B 0x87D8 ===== LOS FLIPPERS Y LA BOLA =====
+B 0x87D8 Los flippers no estan en el mapa de choques: se calculan aparte. Cada uno, 14 bytes en CD3E: +0 columna del eje, +1 alto, +2 lado (0, izquierdo), +3 otra vez la columna, +4 y +5 el alto de la cara de arriba y de la de abajo, +6 a +11 su postura (lo que mide, el alto de la punta y el angulo, para cada cara) y +12 y +13 si se mueve.
+L 0x87D8 flippers  Mira si la bola toca un flipper, y la golpea
+C 0x87D8 los de esta pantalla
+L 0x87DF flipper_punta
+C 0x87DF no hay mas?
+C 0x87E3 a mirar las palas
+C 0x87E7 el alto de la bola, contado desde la punta
+C 0x87F5 a menos de 4 puntos?
+C 0x87FA y la columna
+C 0x880A y a menos de 7?
+L 0x880E flipper_punta_otro
+C 0x880E 14 bytes por flipper
+L 0x8815 flipper_punta_cerca
+C 0x8819 justo encima
+C 0x881B del lado del eje: no es la punta
+L 0x8821 flipper_punta_mide
+C 0x8821 la distancia al cuadrado
+C 0x8826 menos de 42: tocada
+C 0x882A ya le habia dado en el paso anterior?
+C 0x882E entonces nada
+C 0x8831 el angulo desde la punta
+C 0x8835 contado desde la pala
+C 0x883B el seno
+C 0x8840 cuanto empuja la punta
+C 0x8844 la pared, perpendicular
+C 0x8847 cerca de la horizontal, siempre 20 a un lado o a otro
+L 0x8858 flipper_punta_pared
+C 0x885B hacia que lado apartarla
+L 0x885E flipper_punta_lado
+C 0x886A se mueve?
+C 0x8870 2, quieto; 3, en marcha
+L 0x8876 flipper_punta_tipo
+L 0x887C flipper_palas
+C 0x887C no es la punta
+L 0x8880 flipper_palas_ya
+C 0x8880 otra vez desde el primero
+L 0x8887 flipper_pala
+C 0x8887 el eje
+C 0x888C no hay mas: nada
+C 0x888D el izquierdo va a la derecha del eje
+C 0x8894 a que distancia del eje
+C 0x8898 dentro de lo que mide?
+L 0x889F flipper_pala_der
+C 0x889F el derecho, hacia la izquierda
+L 0x88A8 flipper_pala_alto
+C 0x88A9 el alto
+C 0x88AF y entre 0 y 34 puntos por debajo del eje?
+L 0x88B3 flipper_pala_otro
+L 0x88BA flipper_pala_mide
+C 0x88BA la bola, contada desde el eje
+C 0x88C4 la distancia al eje se usa luego
+C 0x88C5 la cara de arriba
+C 0x88D4 el angulo de la bola
+C 0x88DB contra el de la pala
+C 0x88DD por encima
+C 0x88E0 por debajo: IX uno mas alla, y salen los datos de la otra cara
+C 0x88E5 y la bola se apartara hacia abajo
+L 0x88F1 flipper_pala_cara
+C 0x88F1 la cara es la pared
+C 0x88F4 el producto cruzado: lo que se separa de la pala
+C 0x8904 la diferencia
+C 0x8909 sin signo
+L 0x890E flipper_pala_dista
+C 0x890E 96 como mucho
+C 0x8915 no la toca
+C 0x8916 a que distancia del eje
+L 0x891E flipper_pala_fuerza
+C 0x891E cuanto mas lejos, mas fuerte: de 25 a 77
+C 0x8926 1: es una pala
+L 0x892B flipper_golpe
+C 0x892B se mueve?
+C 0x8931 quieto: como una pared
+C 0x8938 si va deprisa, se frena a lo largo
+C 0x893B y contra la pala, la mitad
+L 0x8943 flipper_empuja
+C 0x8944 con la punta, el angulo ya esta
+C 0x894B de que lado es
+C 0x8953 cerca del eje, el tiro sale mas torcido
+C 0x8957 a 895B, dentro del cp: `sub (hl)`, para el derecho
+C 0x895A solo cuenta su segundo byte
+L 0x895D flipper_rebota
+C 0x895D la velocidad de la bola
+C 0x8962 hacia donde va
+C 0x896F el angulo contra la pala
+C 0x8978 las dos partes
+C 0x897E se alejaba?
+C 0x8985 entonces, en contra
+L 0x8988 flipper_suma
+C 0x8988 sube o baja?
+C 0x8989 el empujon
+C 0x898D baja
+C 0x8990 lo que traia mas el empujon
+C 0x8994 127 como mucho
+L 0x8998 flipper_sin_desborde
+L 0x8999 flipper_mitad
+C 0x8999 la mitad de la suma, y otra vez el empujon
+L 0x899D flipper_pon
+C 0x89A0 aqui no hay tope de 63
+L 0x89A3 flipper_baja
+C 0x89A5 se alejaba: nada
+C 0x89A6 bajando no empuja
+L 0x89AA frena  Con la bola a 15 o mas, lo que va a lo largo se queda en la mitad
+C 0x89AD la velocidad
+C 0x89B3 la mitad
+L 0x89B9 postura  La postura A (0-20) del flipper C (0, izquierdo), a la lista de 0xCCA3. A', si se mueve: 0, 1 o FF
+C 0x89BC seis bytes por postura
+C 0x89C1 las del izquierdo
+C 0x89C8 las del derecho
+L 0x89CB postura_copia
+C 0x89D5 a la segunda vuelta entra en 89D6, dentro del cp: `exx`
+C 0x89DA la postura
+C 0x89DF si se mueve
+C 0x89E0 y con el signo cambiado, para la cara de abajo
+C 0x89E6 al flipper siguiente
+C 0x89EC a 89D6
+L 0x89F5 pon_flippers  La lista de los dos flippers de la pantalla C
+C 0x89FE el izquierdo
+C 0x8A03 el derecho
+C 0x8A07 y un cero al final
+L 0x8A09 pon_flipper
+C 0x8A0C seis bytes por pantalla
+C 0x8A11 los ejes de los izquierdos
+C 0x8A17 los de los derechos
+L 0x8A1A pon_flipper_copia
+L 0x8A24 pon_flipper_otro
+C 0x8A2C deja sitio para la postura
+L 0x8A3A prepara_posturas  Las 21 posturas: el derecho es el izquierdo con los lados cambiados
+C 0x8A3A veintiuna
+C 0x8A42 la tabla se lee a la vez hacia delante...
+C 0x8A46 ...y hacia atras: una postura alta es una baja del reves
+L 0x8A4A posturas_otra
+C 0x8A4A la cara de arriba
+C 0x8A50 y la de abajo
+C 0x8A56 los altos, iguales para los dos
+C 0x8A66 los angulos
+C 0x8A75 tres hacia delante
+C 0x8A7A y tres hacia atras
+L 0x8A83 pon_y_contrario  A para el izquierdo y -A para el derecho
+B 0x8DC1 ===== CUENTAS =====
+L 0x8DC1 absolutos  L y E, sin signo
+L 0x8DC9 absolutos_e
+L 0x8DD0 cuadrados  HL y DE, los cuadrados de L y E
+C 0x8DD3 el byte bajo
+C 0x8DD5 y el alto, 256 mas alla
+L 0x8DDE raiz  A = L, la raiz de HL, buscada en la tabla de cuadrados
+C 0x8DDF pasos de 128, 64, 32...
+L 0x8DE2 raiz_menos
+C 0x8DE2 un paso menos
+C 0x8DE3 la segunda vez entra en 8DE4, dentro del cp: `add a,b`
+C 0x8DE8 lo que falta
+C 0x8DEE se ha quedado corto
+C 0x8DF0 clavado
+C 0x8DF7 el de abajo
+L 0x8DF9 raiz_corta
+C 0x8DFE a 8DE4
+L 0x8E01 angulo  A, hacia donde apunta (L, E): 0 a la derecha, 40 arriba, 80 a la izquierda, C0 abajo
+C 0x8E01 los dos signos
+C 0x8E08 guardados
+C 0x8E0D iguales: 45 grados
+C 0x8E10 L tiene que ser el pequeno
+L 0x8E13 angulo_divide
+C 0x8E14 el pequeno entre el grande, en ocho bits
+L 0x8E18 angulo_bit
+L 0x8E20 angulo_resta
+L 0x8E22 angulo_bit_mas
+C 0x8E25 la tabla de arcotangentes
+C 0x8E2A mas de 45 grados
+L 0x8E2E angulo_signos
+C 0x8E30 derecha y abajo
+C 0x8E33 derecha y arriba
+C 0x8E36 a la izquierda
+L 0x8E3A angulo_menos
+L 0x8E3C angulo_suma
+L 0x8E3E angulo_45
+L 0x8E45 angulo_nada
+C 0x8E45 quieta: hacia arriba
+L 0x8E48 modulo  A, la velocidad: la raiz de L por L mas E por E
+C 0x8E4F 127 como mucho
+L 0x8E57 por  HL = A por E, sin signo; A, el byte alto
+L 0x8E5C por_con_signo
+C 0x8E5D el signo que saldra
+L 0x8E62 por_ordena
+C 0x8E62 el pequeno, de multiplicador
+L 0x8E68 por_empieza
+L 0x8E6E por_ceros
+C 0x8E6E los ceros de delante se saltan
+L 0x8E76 por_bit
+L 0x8E7B por_sigue
+L 0x8E7D por_signo
+C 0x8E81 cambia el signo
+L 0x8E88 por_fin
+L 0x8E8A por_de  A por E, con el signo de D
+L 0x8E90 coseno  E, el valor; D, FF si es negativo. Con -64 grados y el seno, que aqui cuenta hacia arriba
+L 0x8E92 seno
+C 0x8E98 la segunda mitad de la vuelta es la negativa
+L 0x8E9C bola_lee  L, columna; E, alto
+L 0x8EA4 bola_a_siguiente  Donde esta la bola, con fraccion, a E257 y E259
+L 0x8EB1 bola_pon
+L 0x8EBA siguiente_a_bola
+L 0x8EC7 velocidad_lee  L, de lado; E, de alto
+L 0x8ECF velocidad_pon
+D 0x8ED8 0x8EF9 repite_arco  Cuantas pendientes seguidas tienen el mismo angulo, de 0 a 32: la tabla de 256 arcotangentes, encogida
+F 0x8ED8 16
+D 0x8EF9 0x8F39 cuarto_de_seno  El seno de 0 a 63, por 255: un cuarto de vuelta
+F 0x8EF9 16
+B 0x8F39 ===== FIN DE LA BOLA =====
+L 0x8F39 fin_de_bola  A: 0, se acabo; FF, sigue otra bola
+C 0x8F3C FF en la demostracion
+C 0x8F3D al titulo
+C 0x8F3E cuenta el bono
+C 0x8F41 las bolas que le quedan
+C 0x8F44 una menos
+C 0x8F45 pintadas, si era la ultima
+C 0x8F48 las de los dos
+C 0x8F50 ninguna: fin de la partida
+C 0x8F52 si jugaba el 1, se miran las del 2
+L 0x8F59 bola_del_otro
+C 0x8F59 al otro le quedan?
+C 0x8F5B no: sigue el mismo
+C 0x8F5D cambia de jugador
+C 0x8F64 sus puntos
+L 0x8F67 bola_otra
+C 0x8F67 un segundo
+C 0x8F6D FF
+L 0x8F6F fin_de_partida
+C 0x8F6F medio segundo
+C 0x8F74 los dos jugadores
+L 0x8F79 record
+C 0x8F7B el record de este nivel
+C 0x8F7F tres bytes
+L 0x8F82 record_compara
+C 0x8F89 no lo supera
+L 0x8F8E record_copia
+L 0x8F95 record_otro
+C 0x8F98 el record, pintado
+C 0x8F9B dos letras que faltan en el dibujo de la mesa: M y V
+C 0x8FA4 y el color de las letras del aviso
+C 0x8FB1 "GAME OVER"
+C 0x8FBA su musica
+C 0x8FBF tres segundos
+C 0x8FC4 0
+B 0x8FC6 ===== EL TITULO Y EL MENU =====
+L 0x8FC6 titulo  A: 0 si se pulsa un boton; FF si pasan 900 cuadros
+C 0x8FC6 el dibujo
+C 0x8FC9 el color de las letras
+C 0x8FD0 una casilla, ocho bytes
+C 0x8FD3 veintisiete letras
+C 0x8FD8 los creditos
+C 0x8FE1 quince segundos
+L 0x8FE4 titulo_espera
+C 0x8FE8 los tres botones
+C 0x8FEE pulsado
+C 0x8FF4 FF
+L 0x8FF6 menu  Jugadores y nivel. A: 0 si se empieza; FF si pasan 900 cuadros sin tocar nada
+C 0x8FFA que un mando ya pulsado no cuente
+C 0x8FFE los letreros
+C 0x9007 quince segundos
+L 0x900A menu_cuadro
+C 0x900B el nivel
+C 0x9011 su nombre
+C 0x901E pintado
+C 0x9021 uno o dos jugadores
+C 0x9024 la bola senala
+C 0x9026 la fila de uno
+C 0x902B o la de dos
+L 0x902D menu_bola
+C 0x9030 un cuadro
+C 0x9033 el mando
+C 0x9036 arriba
+C 0x903A o abajo
+L 0x903E menu_jugadores
+C 0x9042 uno o dos
+L 0x9046 menu_nivel
+C 0x9049 a la derecha, mas dificil
+C 0x904D el ultimo
+L 0x9055 menu_nivel_menos
+C 0x9055 a la izquierda, mas facil
+C 0x905B ya es el primero
+L 0x905E menu_pon
+L 0x905F menu_otra_vez
+C 0x905F la cuenta empieza de nuevo, en diez segundos
+C 0x9064 el ruido de mover un flipper
+L 0x9069 menu_boton
+C 0x9069 un boton?
+C 0x906D si
+C 0x9073 FF
+B 0x9075 ===== LOS MANDOS DE LOS FLIPPERS =====
+L 0x9075 mueve_flippers  Un paso de los dos flippers
+C 0x9075 la postura del primero
+C 0x907B el izquierdo, con la llamada; el derecho, siguiendo de largo
+L 0x9082 mueve_flipper  C: 0, el izquierdo; 1, el derecho
+C 0x9084 se ha perdido la bola?
+C 0x9088 los ultimos 90 cuadros, los flippers no obedecen
+C 0x908C pulsado?
+L 0x908F flipper_sube
+C 0x9090 su postura, de 0, abajo, a 20, arriba
+C 0x9095 pulsado: sube
+C 0x9097 ya esta abajo
+C 0x909A un paso menos
+C 0x909C bajando
+C 0x909D el siguiente golpe volvera a sonar
+L 0x90A5 flipper_arriba
+C 0x90A5 arriba del todo
+C 0x90A9 un paso mas
+C 0x90AB subiendo
+C 0x90AC sonaba ya?
+C 0x90B9 el golpe
+L 0x90C1 flipper_pinta
+C 0x90C6 su postura, para los choques
+C 0x90C9 quieto?
+C 0x90CF bajando: los otros dos dibujos
+L 0x90D1 flipper_dibujo
+C 0x90D3 al subir se cambia un paso despues
+C 0x90D6 a un tercio
+C 0x90DA y a tres cuartos; los demas pasos no cambian el dibujo
+L 0x90DE flipper_dibujo_que
+L 0x90E2 flipper_a_la_mesa  El dibujo A del flipper C (0, izquierdo), en las cuatro pantallas a la vez
+C 0x90E4 los de en medio van una fila mas abajo
+L 0x90EA flipper_a_la_mesa_ya
+C 0x90EC seis casillas por dibujo
+C 0x90F0 los del izquierdo
+C 0x90F7 los del derecho
+L 0x90FA flipper_casillas
+C 0x90FF en que casilla, en cada pantalla
+C 0x9104 las del derecho
+L 0x9107 flipper_pantalla
+C 0x9109 mas la fila de mas
+C 0x9113 donde empieza esa pantalla en la mesa
+C 0x911F el sitio
+C 0x9121 tres casillas
+C 0x9129 y otras tres, debajo
+C 0x9132 es la pantalla que se ve?
+C 0x9136 no: solo en la mesa
+C 0x913B si: tambien en la VRAM
+C 0x914C la fila de debajo
+L 0x9158 flipper_pantalla_otra
+C 0x915A cuatro pantallas
+B 0x915F ===== EL MUELLE =====
+L 0x915F muelle  Espera a que se apriete y se suelte el mando derecho. A, la velocidad de salida hacia arriba
+C 0x915F tres pantallas de una vez, al subir
+L 0x9164 muelle_espera
+C 0x9164 los relojes no se paran
+C 0x9167 el mando derecho
+C 0x916E lo que falta para apretarlo del todo
+L 0x9170 muelle_aprieta
+C 0x9172 a tope
+C 0x9178 cada ocho cuadros, otro dibujo
+L 0x917F muelle_cuadro
+C 0x9187 mientras no se suelte
+C 0x918A cuanto se ha apretado
+C 0x918F tres como poco
+L 0x9195 muelle_sonido
+C 0x9195 lo que dura el sonido, segun la fuerza
+C 0x9198 el lanzamiento
+L 0x919F muelle_vuelve
+C 0x91A0 se estira, un dibujo por cuadro
+L 0x91B1 muelle_fin
+C 0x91B2 de 129 a 191: con signo, de -127 a -65
+L 0x91B7 muelle_pinta  Los tres sprites del muelle, segun B
+C 0x91B9 cuatro alturas
+C 0x91BB seis bytes cada una
+C 0x91CA desde el sprite 18
+L 0x91D0 muelle_sprite
+C 0x91D2 alto y dibujo
+B 0x91DB ===== CAMBIO DE PANTALLA =====
+L 0x91DB pantalla_sube
+L 0x91DF pantalla_baja
+L 0x91E1 pantalla_cambia  C: 0, hacia arriba; 1, hacia abajo. La mesa se corre fila a fila
+C 0x91E2 la fila de la bola
+C 0x91E9 por encima de la pantalla
+L 0x91F1 pantalla_bola
+C 0x91F2 recien lanzada?
+C 0x91F8 entonces, contada desde la fila 20
+L 0x91FC pantalla_bola_fila
+L 0x91FF pantalla_bola_pon
+C 0x9200 la fila de los dos sprites de la bola, en la mesa
+C 0x9209 y los puntos que sobran
+C 0x9210 160 puntos: lo que mide una pantalla
+C 0x9214 a 9218, dentro del cp: `sub b`
+L 0x921D pantalla_corre
+C 0x921D veinte filas
+L 0x9222 pantalla_fila
+C 0x9222 arriba o abajo
+C 0x9224 a 9228, dentro del cp: `inc (hl)`
+C 0x9229 la mesa, desde esa fila
+C 0x922E y la pantalla en que esta la bola
+C 0x9233 a 9237: `inc (hl)`
+C 0x9238 lanzada, quedan mas pantallas?
+L 0x9243 pantalla_datos  El mapa y las zonas de la pantalla CC8B
+C 0x924B donde empieza en el mapa de choques
+C 0x9256 sus zonas
+C 0x9261 y sus flippers
+L 0x9264 pinta_mesa  Las 24 filas que se ven, desde la E26B, y los sprites de la mesa
+C 0x9268 32 casillas por fila
+C 0x9270 desde la columna 1
+C 0x9279 24 filas
+L 0x927B pinta_fila
+C 0x9280 el puerto del VDP
+C 0x9284 22 casillas
+L 0x9286 pinta_fila_byte
+C 0x9286 a pelo, sin la BIOS
+C 0x928A la fila siguiente
+C 0x9295 recien lanzada?
+C 0x9298 con dos pantallas o mas por delante, la bola no se toca
+C 0x929E la fila de cada sprite
+C 0x92A2 los 32
+L 0x92A4 pinta_sprite
+C 0x92AA el 16 y el 17 son la bola
+C 0x92B2 se la salta
+L 0x92B4 pinta_sprite_fila
+C 0x92B5 desde lo alto de la pantalla
+C 0x92B6 dos filas por encima todavia asoma
+C 0x92BE 209: fuera de la vista
+L 0x92C2 pinta_sprite_alto
+C 0x92C3 ocho puntos por fila
+C 0x92C6 mas los que sobran
+L 0x92C8 pinta_sprite_pon
+L 0x92CB pinta_sprite_otro
+C 0x92D2 un cuadro por fila
+B 0x92D7 ===== LOS RELOJES DE LA MESA =====
+B 0x92D7 Veintidos, en E2EC. Los que no valen 0 ni FF bajan uno por cuadro, y se llama a su rutina con lo que queda en A. De 0 a 6, los botones redondos; 7, el marcador; 8 a 11, los molinetes; 12, las gomas; 13, la puerta de arriba; 14 a 16, las frutas; 17, espera entre premios; 18, el borde de la pantalla; 19, A, B y C de arriba; 20, A, B y C de las otras; 21, la bola de mas.
+L 0x92D7 relojes
+C 0x92DA el primero
+L 0x92DD reloj
+C 0x92DF parado
+C 0x92E1 FF: no baja, pero avisa en cada cuadro
+C 0x92E5 un cuadro menos
+L 0x92E7 reloj_llama
+C 0x92E9 DE, el reloj
+C 0x92EA su rutina
+L 0x92F9 reloj_otro
+C 0x92FC BC va de dos en dos
+L 0x9302 salta_hl_reloj
+L 0x9303 rel_boton  Un boton redondo: encendido al empezar, apagado al acabar
+C 0x9303 acaba de encenderse?
+C 0x9308 esperando
+L 0x9309 pinta_boton  A: 0, apagado; si no, encendido. BC, cual, por dos
+C 0x9309 su sitio en el mapa
+C 0x9311 los nueve trozos, apagado
+C 0x931A el golpe
+C 0x931E encendido
+L 0x9321 pinta_boton_ya
+B 0x9324 ===== LAS RUTINAS DE LAS ZONAS =====
+B 0x9324 Las llama `zonas` cuando la bola pisa la suya. BC trae el numero de tramo.
+L 0x9324 zona_a_arriba  Pantalla 1, los tres pasillos de la izquierda: A, B y C
+C 0x9324 A es el bit 2
+C 0x9326 la A encendida
+L 0x932B zona_b_arriba
+C 0x932B B, el bit 1
+L 0x9332 zona_c_arriba
+C 0x9332 C, el bit 0
+L 0x9337 zona_abc_arriba
+C 0x933A las tres estan parpadeando?
+C 0x9340 las que ya estan
+C 0x9345 las tres?
+C 0x9349 donde estan las letras
+C 0x934C cada una, dos columnas mas alla
+C 0x934F se enciende
+C 0x9352 500 puntos
+C 0x9358 el sonido de los pasillos
+L 0x935D zona_abc_completa
+C 0x935D otra vez a cero
+C 0x935F 1.500 puntos
+C 0x9365 uno mas de bono
+C 0x9368 73 cuadros de parpadeo
+C 0x936D el sonido del premio
+C 0x9372 lo que vale el hoyo de al lado, de 0 a 7
+C 0x9376 ya vale 50.000
+C 0x937A sube
+C 0x937C pintado
+C 0x9380 acaba de llegar a 50.000?
+C 0x9383 el EXTRA
+C 0x9387 ya encendido o ya cobrado?
+C 0x9389 encendido
+C 0x938B "EXTRA" donde ponia SCORE
+L 0x9394 abc_apagadas  Entra con A a 0: A, B y C de arriba, apagadas
+L 0x9395 rel_abc_arriba  El reloj 19: las tres letras parpadean
+C 0x9396 cada ocho cuadros
+C 0x9399 encendidas
+C 0x93A0 ocho si y ocho no
+C 0x93A4 apagadas
+L 0x93A7 rel_abc_pinta
+L 0x93AA zona_anilla  Las cuatro anillas amarillas: abren la puerta de la derecha
+C 0x93AD 100 puntos
+C 0x93B3 ya esta abierta?
+C 0x93B7 a 93BF: el segundo byte de un ld bc,143E es `ld a,14`
+C 0x93B9 la abre
+C 0x93BC sonido 13, y el 14 si ya lo estaba
+L 0x93C4 zona_a  A de las pantallas 3 y 4
+C 0x93C7 parpadeando?
+C 0x93CC la A encendida
+C 0x93CF en la pantalla 3
+C 0x93D5 con su flecha
+C 0x93DE y en la 4
+C 0x93E7 le quedan dianas a la A?
+C 0x93ED no: las tres, otra vez en pie
+L 0x93F0 zona_a_bit
+L 0x93F4 zona_b  B
+C 0x93FC la B encendida
+C 0x9417 sus dianas
+L 0x9420 zona_b_bit
+L 0x9424 zona_c  C
+C 0x9427 en la pantalla de abajo?
+C 0x942E la bola va por la puerta: que se cierre al pasar
+L 0x9433 zona_c_enciende
+C 0x9438 la C encendida
+C 0x9453 sus dianas
+L 0x945C zona_c_bit
+L 0x945E zona_letra
+C 0x945F el sonido
+C 0x9466 estas ya no se apagan hasta que se pierde la bola: dan bono con sus dianas
+C 0x946C y estas son las que faltan para el premio
+C 0x946F las tres?
+C 0x9473 a cero
+C 0x9475 73 cuadros de parpadeo
+C 0x947A el multiplicador sube
+L 0x947D zona_letra_puntos
+C 0x947D 500 puntos
+C 0x9483 en la pantalla 3, solo los puntos
+C 0x9487 en la 4, tambien uno de bono
+L 0x948D zona_letra_suma
+L 0x9490 abc_abajo_apagadas  Entra con A a 0
+L 0x9491 rel_abc_abajo  El reloj 20: las letras de las pantallas 3 y 4
+C 0x9492 cada ocho cuadros
+C 0x9495 encendidas, en la 3
+C 0x949B ocho si y ocho no
+C 0x94A1 apagadas
+L 0x94A4 rel_abc_abajo_pinta
+C 0x94A7 y en la 4
+C 0x94B0 apagadas
+L 0x94B3 rel_abc_abajo_4
+L 0x94B6 zona_lados_1  Pantalla 1: los dos pasillos de cada lado de los flippers
+C 0x94B9 los de fuera?
+L 0x94C2 zona_lados_fuera
+C 0x94C2 el hoyo, cerrado otra vez
+C 0x94C5 y sus dos dianas, en pie
+C 0x94C8 uno de bono
+L 0x94CD zona_lados_2  Pantalla 2: los pasillos de los lados
+L 0x94D0 zona_lados_puntos
+C 0x94D0 500 puntos
+C 0x94D6 el sonido
+L 0x94DB zona_molinete_1  Los molinetes, uno por pantalla
+L 0x94DF zona_molinete_2
+L 0x94E3 zona_molinete_3
+L 0x94E7 zona_molinete_4
+L 0x94E9 zona_molinete
+C 0x94EE los relojes 8 a 11
+C 0x94F2 a girar
+C 0x94F4 cuatro bytes por molinete
+C 0x94F8 hacia donde
+C 0x94FD la velocidad de la bola
+C 0x9503 subiendo?
+C 0x9506 sin signo
+C 0x9508 gira al reves
+C 0x950A escondido en el ld bc, en 950B: `ld (hl),1`
+C 0x950D lo que corre
+C 0x950F el doble que la bola
+C 0x9512 y 30 mas
+L 0x9516 molinete_tope
+L 0x9518 molinete_pon
+L 0x951A rel_molinete  Los relojes 8 a 11
+C 0x951C otra vez dentro de dos cuadros
+C 0x951F cuatro bytes por molinete
+C 0x9525 lo que va por el dibujo que toca
+C 0x9529 solo se frena con el dibujo 0
+C 0x952C se va frenando: ocho menos
+C 0x9532 parado
+C 0x9534 silencio
+L 0x9539 molinete_minimo
+C 0x953B a ese paso ya no
+C 0x953D lo justo para acabar la vuelta
+L 0x953F molinete_gira
+L 0x9540 molinete_suena
+C 0x9542 cuanto mas deprisa, mas corta la nota
+C 0x9555 la velocidad se va sumando
+C 0x9559 y cada vez que se pasa de 255, otro dibujo
+C 0x955D hacia un lado o el otro
+C 0x955E cuatro dibujos
+C 0x9561 una vuelta entera?
+C 0x9565 30 puntos
+L 0x956D molinete_pinta
+C 0x956D su sprite, del 0 al 3
+C 0x9574 los cuatro dibujos de ese molinete
+C 0x957D cambiado
+L 0x9580 zona_hoyo  Pantalla 1: el hoyo negro de la derecha
+C 0x9583 uno de bono
+C 0x9586 el EXTRA encendido?
+C 0x958E cobrado
+C 0x9590 un segundo de parpadeo
+C 0x9595 una bola mas
+C 0x9599 pintada
+C 0x959C la musica de la bola
+L 0x95A1 zona_hoyo_retiene
+B 0x95A5 Cinco sitios retienen la bola un segundo y la lanzan. Cada uno, ocho bytes en E313: encendido, columna, alto, velocidad de lado y de alto, sonido y puntos (dos bytes).
+L 0x95A5 zona_embudo_1  El paso entre los flippers de la pantalla 1, por arriba
+C 0x95A7 no carga nada que se use
+B 0x95A7 0x95A8, dentro del ld de, es la entrada de la pantalla 2: el mismo paso visto por abajo, con `ld c,10`
+C 0x95AA la primera vez
+C 0x95AE el hoyo, cerrado
+C 0x95B1 sus dianas, en pie
+L 0x95B7 zona_hoyo_izq  Pantalla 4: el hoyo de la izquierda
+L 0x95BB zona_hoyo_der  Pantalla 4: el de la derecha
+L 0x95BD zona_hoyo_unavez
+L 0x95C0 retiene
+C 0x95C8 esta encendido?
+C 0x95CC no: la bola sigue
+C 0x95CE cual es, para cuando salga
+C 0x95D1 la bola, al centro
+C 0x95DA y ya con la velocidad de salida
+C 0x95E3 60 cuadros quieta
+C 0x95E8 su sonido
+C 0x95EE sus puntos
+L 0x95F8 suelta  Se acaba la espera: puntos, y sonido de salida
+C 0x95FF el paso entre pantallas?
+C 0x960A hacia abajo no se gasta
+C 0x9612 hacia arriba si: solo salva una vez
+L 0x9615 suelta_suena
+L 0x961B paso_sube  Tres cerezas: el paso entre las pantallas 1 y 2 devuelve la bola hacia arriba
+C 0x961D los dos sitios
+L 0x9624 paso_sube_pon
+C 0x9624 encendido
+C 0x9628 115 hacia arriba
+C 0x9634 las flechas
+L 0x9639 paso_baja_2  Tres berenjenas: el paso tira la bola hacia abajo
+L 0x9642 paso_baja_pon
+C 0x9646 63 hacia abajo
+C 0x9652 las flechas
+L 0x9655 paso_letrero
+L 0x9657 paso_letrero_pon  DE, el letrero; A, el color del hoyo entre los flippers: 1, negro; 0, no se ve
+C 0x965F el sprite 29
+L 0x9664 paso_apaga  El paso, libre
+C 0x9668 los dos
+C 0x966B sin flechas
+L 0x9670 hoyo_izq_sube  El hoyo de la izquierda de la pantalla 4 lanza hacia arriba
+C 0x9670 120 hacia arriba
+C 0x9674 la flecha de arriba, encendida
+L 0x9679 hoyo_izq_baja  Y lo normal: hacia abajo
+C 0x9679 42 hacia abajo
+C 0x967D la flecha de abajo
+L 0x9680 hoyo_izq_pon
+C 0x9687 las dos flechas
+L 0x968D rel_goma  El reloj 12: la goma, hinchada tres cuadros
+C 0x9690 solo al empezar y al acabar
+C 0x9693 los sprites 14 y 15
+C 0x969B que goma
+C 0x96A7 los dos sprites de esa goma
+C 0x96AD el golpe
+L 0x96B2 rel_goma_quita
+C 0x96B9 209: fuera de la vista
+C 0x96C1 y el otro
+L 0x96C7 diana  Se cae una diana del grupo C
+C 0x96C7 HL, el mapa; se usa al final
+C 0x96CA cuantas le quedan
+C 0x96D0 el grupo 0?
+C 0x96D5 le quedan
+C 0x96D7 las dos: se abre el hoyo de la derecha
+C 0x96DA uno de bono
+L 0x96DF diana_letra
+C 0x96E0 el grupo 4?
+C 0x96E4 la letra de su grupo: 1, 2 o 4
+C 0x96EA encendida?
+C 0x96EB uno de bono por cada diana
+L 0x96F0 diana_grupo_4
+C 0x96F1 quedan
+C 0x96F3 las cuatro: el hoyo de la izquierda lanza hacia arriba
+L 0x9700 diana_suena
+L 0x9705 diana_puntos
+C 0x9705 300 puntos
+C 0x970B y se borra
+L 0x9712 levanta_0  Las dos dianas del saliente de la pantalla 1
+L 0x971A levanta_a  Las tres de la A
+L 0x9722 levanta_b
+L 0x972A levanta_c
+L 0x9732 levanta_todas
+L 0x973E levanta_4  Las cuatro de la pantalla 4
+L 0x9744 levanta  HL: casilla, cuantas, cada cuantas casillas, donde y el dibujo. DE, su cuenta
+C 0x9748 las que quedan en pie
+C 0x974A 1, en fila; 32, en columna
+C 0x9752 el mapa de choques
+L 0x9754 levanta_una
+C 0x9755 vuelve a chocar
+C 0x975B el dibujo
+L 0x9763 zona_canal  Pantalla 4: la bola sube por el canal de la izquierda
+C 0x9766 hacia arriba?
+C 0x976C y a mas de 63: solo la lanzada
+C 0x976F las cuatro dianas, en pie
+C 0x9773 calla el aviso
+C 0x9776 el hoyo vuelve a lanzar hacia abajo
+L 0x977D zona_curva  Pantalla 2: el paso de abajo a la izquierda
+C 0x9785 subiendo, nada
+C 0x9786 bajando, suena
+L 0x9788 zona_suena
+L 0x978B zona_aviso  Pantalla 4: debajo del hoyo de la izquierda empieza un aviso, que no para hasta que la bola sube por el canal o se pierde
+L 0x9791 valor_hoyo  Lo que vale el hoyo de la derecha: 1, 2, 3, 5, 10, 20, 30 o 50 mil
+C 0x9799 los puntos que dara
+C 0x979C en el marcador de la mesa
+L 0x97A2 puerta_abre  La puerta de arriba a la derecha
+C 0x97A2 reloj 13, sin fin: mira en cada cuadro si la bola ha pasado
+C 0x97A7 el sprite 4, abierta
+C 0x97AE acarreo: no hay rebote
+L 0x97B0 rel_puerta  Se cierra cuando la bola se aparta
+C 0x97B5 entre las columnas 135 y 150 sigue abierta
+L 0x97BC rel_puerta_cierra
+C 0x97BE reloj parado
+C 0x97BF otra vez choca
+C 0x97C4 cerrada
+L 0x97CB desvio_abre  La puerta del pasillo de la derecha de la pantalla 4: la bola vuelve al flipper
+C 0x97CD abierta; 50 es tambien su dibujo
+C 0x97D0 lo que se pone en el mapa de choques
+L 0x97DA zona_desvio  La bola ha pasado: se cierra
+C 0x97DD paso por la C con la puerta abierta?
+L 0x97E2 desvio_cierra
+C 0x97E7 el dibujo de cerrada
+L 0x97EE desvio_pon
+C 0x97EE dos casillas y las dos de debajo
+C 0x97FE el sprite 5
+L 0x9803 hoyo_abre  El hoyo de la derecha de la pantalla 1
+C 0x9806 ya no choca
+L 0x980D hoyo_cierra
+C 0x9810 una pared
+L 0x9815 hoyo_pinta
+B 0x9818 ===== LAS FRUTAS =====
+L 0x9818 gira_fruta  La diana de la ventana A (0-2) pone a girar su fruta
+C 0x981B todavia se cobra el premio anterior?
+C 0x981F el borde de la pantalla, del color de la diana
+C 0x982A su reloj
+C 0x9834 entre 6 y 13 frutas
+C 0x983D 300 puntos
+C 0x9843 el sonido de girar
+L 0x9848 rel_fruta_1  Los relojes 14, 15 y 16
+L 0x9852 rel_fruta_2
+L 0x985C rel_fruta_3
+L 0x9864 rel_fruta
+C 0x9866 a media fruta?
+C 0x986C una fruta menos
+C 0x986F era la ultima
+C 0x9871 la siguiente, de cuatro
+C 0x987A la tira de esa ventana
+C 0x9884 que fruta es
+L 0x9888 rel_fruta_media
+C 0x9888 otra media dentro de tres cuadros
+C 0x988B lo de arriba pasa abajo
+C 0x9897 cada fruta, dos mitades de dos casillas
+C 0x98A2 las casillas de esa mitad
+C 0x98B2 la otra mitad
+C 0x98B7 en su ventana
+L 0x98C3 rel_fruta_para
+C 0x98C4 se han parado las tres?
+L 0x98C9 rel_fruta_parada
+C 0x98CD no
+C 0x98CF la primera
+C 0x98D6 igual que la segunda?
+C 0x98DB y que la tercera?
+L 0x98E0 rel_fruta_suena
+C 0x98E5 cada fruta, su sonido
+L 0x98EC frutas_iguales
+C 0x98EF dos segundos sin volver a girar
+C 0x98F1 1, cerezas
+C 0x98F5 2, berenjenas
+C 0x98F9 0, campanas: 10.000 puntos
+C 0x98FF el multiplicador sube
+C 0x9902 el paso, hacia arriba?
+C 0x9909 si no, libre
+L 0x990C frutas_campana
+L 0x9910 frutas_cereza
+C 0x9910 5.000 puntos
+C 0x9916 uno de bono
+C 0x9919 el paso salva la bola
+C 0x991C y el hoyo de la izquierda, tambien hacia arriba
+L 0x9923 frutas_berenjena
+C 0x9923 lo malo: el paso tira la bola
+C 0x9926 y el hoyo, hacia abajo
+L 0x992B frutas_suena
+L 0x992E rel_nada
+B 0x992F ===== EL BORDE DE LA PANTALLA =====
+L 0x992F borde_fruta  El borde, del color de la diana A: verde, rojo o amarillo
+C 0x9932 los tres colores
+L 0x9937 borde_color  B, siete cuadros
+L 0x993E rel_borde  El reloj 18: otra vez negro
+L 0x9940 borde_negro
+L 0x9942 borde_pon
+C 0x9942 registro 7
+L 0x9947 diana_300  La verde de la derecha de la pantalla 1
+C 0x9947 el borde, en verde
+C 0x994C 300 puntos
+C 0x9952 uno de bono
+L 0x995A diana_1000  Paga lo que pone en la mesa, de 1.000 a 10.000, y sube 1.000
+C 0x995A cuantos miles
+C 0x9964 el borde, en verde
+C 0x996F diez: ya no sube
+C 0x9974 uno mas, en decimal
+C 0x9978 pintado en la mesa
+L 0x997E rel_bola_mas  El reloj 21: el borde parpadea al ganar una bola
+C 0x9982 cada cuatro cuadros
+C 0x9986 blanco
+C 0x998C o negro
+L 0x998E rel_bola_mas_pon
+L 0x9993 rel_bola_mas_fin
+C 0x9993 otra vez "SCORE"
+B 0x999C ===== LA PAUSA Y LA TRAMPA =====
+L 0x999C pausa_y_copia  Si el programa se ha copiado a RAM y lo han arreglado para que ande, la partida se vuelve demostracion
+C 0x999F ya es demostracion
+C 0x99A2 07C0, puesto en 9EA6
+C 0x99A5 suman A5B4, sin que se vea la direccion
+C 0x99A9 cuatro bytes de la lista de 0xA587
+C 0x99B5 suman 4C?
+C 0x99B9 no: los han tocado
+C 0x99BB FF: se queda sin mandos
+L 0x99BC pausa
+C 0x99BC STOP
+C 0x99C2 calla
+C 0x99C5 un segundo por lo menos
+L 0x99CA pausa_espera
+C 0x99CA hasta que se vuelve a pulsar
+L 0x99CF pausa_sigue
+C 0x99CF el aviso, encendido?
+C 0x99D4 se pide en cada cuadro: suena seguido
+L 0x99D9 pantalla_titulo  Los dibujos del titulo
+C 0x99DC a oscuras
+C 0x99E6 calla
+C 0x99E9 sprites, fuera
+C 0x99EF la bola, tambien
+C 0x99F4 las letras que no usa la mesa
+L 0x99F7 titulo_letras
+C 0x99FC FE y FF tambien van repetidos
+C 0x9A01 desde la casilla 20
+C 0x9A08 540 bytes
+C 0x9A15 en los dos primeros tercios
+L 0x9A1C titulo_limpio  El titulo, sin los creditos ni el menu
+C 0x9A1C los tres tercios
+L 0x9A21 titulo_tercio
+C 0x9A22 las letras, grises
+C 0x9A2A el rotulo, rojo
+C 0x9A34 las catorce ultimas, a rayas
+C 0x9A42 la pantalla, en blanco
+C 0x9A4B ROLLER BALL
+C 0x9A54 y HAL LABORATORY
+C 0x9A5D se ve
+B 0x9A60 ===== LA PANTALLA =====
+L 0x9A60 carga_letras  Dibujos sueltos: [por donde] y ocho bytes, hasta un 0. En los tres tercios
+L 0x9A64 carga_en  Lo mismo desde IX. Z si se ha acabado
+C 0x9A65 el final
+C 0x9A67 desplazamiento
+C 0x9A70 tres tercios
+L 0x9A72 carga_tercio
+L 0x9A76 carga_byte
+C 0x9A7F al tercio siguiente
+C 0x9A88 no era el final
+L 0x9A8A descomprime_0  BC bytes de ROM desde DE, a la VRAM: un 0 lleva detras cuantos son
+L 0x9A8B descomprime  Y con A' a FF, tambien los FE y los FF
+C 0x9A8F un cero?
+C 0x9A92 FE o FF?
+C 0x9A96 se repiten?
+C 0x9A99 con FF da cero
+L 0x9A9C descomprime_varios
+C 0x9A9C cuantos
+C 0x9A9E un byte mas gastado
+L 0x9AA3 descomprime_uno
+L 0x9AA5 descomprime_escribe
+L 0x9AA7 descomprime_byte
+C 0x9AAD lo que queda
+L 0x9AB4 ocho_veces  Los ocho bytes de DE, C veces
+L 0x9AB7 ocho_byte
+L 0x9AC4 rellena  BC bytes a A, y HL detras
+B 0x9ACD ===== SONAR, ESPERAR Y MANDOS =====
+L 0x9ACD suena_segun  Cada ruido tiene dos sonidos: uno para las dos pantallas de arriba y otro para las de abajo
+C 0x9AD1 en que mitad
+C 0x9AD8 el segundo
+L 0x9AD9 suena_segun_elige
+L 0x9AE1 espera_b  B cuadros
+L 0x9AE7 cuadro_relojes  Los relojes, un cuadro y la bola
+L 0x9AEA cuadro_bola  Espera un cuadro y pone los dos sprites de la bola
+C 0x9AEF la bola es su centro
+C 0x9AF3 el sprite, cinco puntos mas arriba
+C 0x9AF7 y cuatro a la izquierda
+C 0x9AFA el gris
+C 0x9AFF y el brillo
+L 0x9B06 espera
+L 0x9B09 espera_aviso
+C 0x9B09 hasta la interrupcion
+C 0x9B0D otra
+L 0x9B10 interrupcion  El gancho H.TIMI: avisa y toca
+L 0x9B18 mando  El mando C (0, izquierdo; 1, derecho). Z si esta pulsado
+C 0x9B1C la demostracion?
+C 0x9B21 cuando toca cambiar
+C 0x9B25 todavia no
+C 0x9B28 entre 32 y 63 pasos
+C 0x9B33 donde esta la bola
+C 0x9B38 por encima de 136, sueltos
+C 0x9B3C por debajo, a cara o cruz
+L 0x9B41 mando_demo
+L 0x9B44 mando_demo_lee
+C 0x9B46 0, pulsado
+L 0x9B4A mando_teclado
+C 0x9B4A con que se empezo
+C 0x9B4E con un joystick
+C 0x9B50 la fila 7
+C 0x9B55 1, pulsada
+C 0x9B5B izquierdo: ESC y TAB
+L 0x9B5F mando_derecho
+C 0x9B5F derecho: BS, SELECT y RETURN
+L 0x9B61 mando_responde
+L 0x9B65 mando_suelto
+L 0x9B67 mando_joystick
+C 0x9B67 el boton 1 es el izquierdo, y el 2 el derecho
+C 0x9B6D 0, pulsado
+L 0x9B6F tecla_stop  Z si se acaba de pulsar STOP
+C 0x9B71 la fila 7
+C 0x9B74 STOP
+C 0x9B79 estaba suelta?
+C 0x9B7C estaba suelta: vale lo de ahora
+C 0x9B7E seguia pulsada: no cuenta
+L 0x9B7F tecla_stop_ya
+L 0x9B81 mando_direccion  A, hacia donde se acaba de mover el mando; 0 si ya estaba asi
+C 0x9B8A estaba quieto?
+C 0x9B8E no: no cuenta
+L 0x9B90 botones  A, el que se acaba de pulsar: 0, espacio; 1 y 2, los joysticks. Negativo, ninguno
+C 0x9B90 los tres
+L 0x9B92 botones_otro
+L 0x9B9F botones_ya
+C 0x9BA0 el de antes
+C 0x9BA3 ya habia uno?
+C 0x9BA8 ninguno
+C 0x9BA9 con este se juega
+L 0x9BAD botones_nada
+B 0x9BB0 ===== PINTAR EN LA MESA =====
+L 0x9BB0 pinta_mapa  Como `pinta`, con HL en el mapa de choques
+C 0x9BB0 del mapa de choques a la posicion en la mesa
+L 0x9BB4 pinta  DE, un letrero: [cuantas] casillas [salto] [cuantas]... 0. HL, su posicion en la mesa. Lo escribe en ella y, si se ve, en la VRAM
+C 0x9BB5 la mesa
+C 0x9BB9 el puerto del VDP
+C 0x9BC1 la fila que hay arriba
+C 0x9BC6 por 32
+C 0x9BCD desde lo alto de la pantalla
+L 0x9BD0 pinta_trozo
+C 0x9BD0 por encima
+C 0x9BD4 mas abajo de la fila 23?
+C 0x9BDF se ve
+L 0x9BE9 pinta_casilla
+C 0x9BEB en la mesa
+C 0x9BED y en la pantalla
+L 0x9BF1 pinta_salto
+C 0x9BF1 el salto
+C 0x9BF3 el final
+C 0x9BFD y en la pantalla
+L 0x9C04 pinta_no_se_ve
+C 0x9C0C solo en la mesa
+B 0x9C11 ===== LOS PUNTOS =====
+L 0x9C11 azar  A: el registro R sumado a lo que habia
+C 0x9C15 lo que mueve el azar
+L 0x9C1B suma_puntos  DE, en decimal y sin el ultimo cero
+C 0x9C1F en la demostracion no se puntua
+C 0x9C20 los del que juega
+C 0x9C25 en decimal
+C 0x9C32 lo que pase de seis cifras se pierde
+C 0x9C34 en casillas
+C 0x9C37 el parpadeo, parado
+C 0x9C40 a pintarlo
+L 0x9C42 rel_marcador  El reloj 7: el marcador del que juega parpadea si no suma
+C 0x9C44 medio segundo
+C 0x9C4B si o no
+L 0x9C4E pinta_marcador
+C 0x9C51 los puntos, o nada
+L 0x9C57 pinta_record  El record de este nivel
+C 0x9C5A donde
+L 0x9C5F pinta_jugador  A: 0, el 1; 1, el 2. Desde aqui, los puntos van a el
+C 0x9C62 sus puntos
+L 0x9C6E pinta_puntos
+L 0x9C82 record_nivel  HL, los tres bytes del record del nivel
+C 0x9C86 por tres
+L 0x9C90 pinta_dos_cifras  A, en decimal, en la mesa y en la posicion DE. Cifras de dos casillas de alto
+C 0x9C91 un cero delante no se pinta
+C 0x9C97 la primera
+C 0x9C9E la segunda
+L 0x9CA0 pinta_cifra
+L 0x9CA5 pinta_cifra_ya
+C 0x9CA9 las dos mitades
+C 0x9CB3 un letrero de dos casillas, una encima de otra
+B 0x9CBC ===== EL BONO =====
+L 0x9CBC multiplicador  Uno mas, hasta 9; y uno de bono
+C 0x9CC1 no pasa de 9
+L 0x9CC6 bono  Uno mas, hasta 99
+C 0x9CC9 no en la demostracion
+C 0x9CCF en decimal
+C 0x9CD4 99 como mucho
+L 0x9CD6 bono_pon
+L 0x9CD7 pinta_bono  El bono, un cero y por cuanto se multiplica
+C 0x9CDF ahora los ceros si se pintan
+C 0x9CE4 otro cero y el aspa
+C 0x9CE9 el multiplicador
+C 0x9CFB donde
+L 0x9D04 cuenta_bono  Al perder la bola: el bono, tantas veces como el multiplicador
+C 0x9D04 repinta los puntos
+C 0x9D0A doce cuadros por nota
+C 0x9D14 el paso de la cuenta, cada vez mas corto
+L 0x9D16 cuenta_bono_vuelta
+C 0x9D16 desde el principio
+L 0x9D1A cuenta_bono_uno
+C 0x9D1B lo que queda
+C 0x9D23 el primero no suma
+C 0x9D27 1.000 puntos
+L 0x9D2E cuenta_bono_espera
+C 0x9D31 los cuadros que faltan
+C 0x9D33 la nota dura la mitad
+L 0x9D36 cuenta_bono_cuadro
+C 0x9D3C cada cuatro, dos cuadros menos
+C 0x9D46 ocho como poco
+L 0x9D4B cuenta_bono_baja
+C 0x9D4C uno menos, en decimal
+C 0x9D50 hasta pasar de cero
+C 0x9D52 otra vez, si el multiplicador es mayor
+C 0x9D58 calla
+L 0x9D5C pinta_bolas
+C 0x9D6B donde
+L 0x9D71 bolas_de  HL, las bolas que le quedan al que juega
+B 0x9D7C ===== LAS CIFRAS =====
+L 0x9D7C puntos_en_casillas  A, D y E: seis cifras, y el cero del final
+C 0x9D80 los ceros de delante no se pintan
+C 0x9D91 el ultimo cero es fijo
+L 0x9D98 dos_cifras  Las dos cifras de A, en dos filas de siete casillas
+L 0x9DA1 una_cifra
+C 0x9DA3 a 9DAC, dentro del cp: `inc c`
+C 0x9DA5 ya ha salido alguna?
+C 0x9DA9 no: en blanco
+C 0x9DAB escondido, `inc c`: ya ha salido una
+C 0x9DAE las dos mitades
+C 0x9DB6 la de arriba
+C 0x9DB9 y la de abajo
+L 0x9DC5 pinta_blanco  En vez de los puntos, nada
+L 0x9DCA pinta_cifras
+L 0x9DCD pinta_cifras_en  Siete casillas y otras siete debajo
+L 0x9DD7 pinta_cifras_fila
+L 0x9DDD pinta_cifras_byte
+C 0x9DE1 la primera vez, sin acarreo
+C 0x9DE3 ya van las dos
+C 0x9DE4 la fila siguiente
+L 0x9DEB pinta_cifras_otra
+B 0x9DEE ===== SPRITES =====
+L 0x9DEE sprite_c  HL, los atributos del sprite C
+C 0x9DF1 cuatro bytes
+L 0x9DF7 sprite_dibujo  Cambia el dibujo del sprite C por A
+L 0x9DFC sprite_sitio  Lo pone en el alto E y la columna D
+L 0x9E06 sprite_color
+L 0x9E0A sprite_byte_2
+L 0x9E0B sprite_byte_1
+L 0x9E0F esconde_sprites
+C 0x9E14 192, por debajo de lo que se ve
+L 0x9E11 esconde_sprite
+L 0x9E1E espejo  B bytes de HL, vistos en un espejo, a DE
+L 0x9E24 espejo_bit
+B 0x9E2F ===== PREPARAR LA MAQUINA =====
+L 0x9E2F prepara  Las tablas de cuentas, las variables y la pantalla
+C 0x9E2F de C800 a EED1, a cero
+C 0x9E3C los cuadrados de 0 a 255
+L 0x9E3F prepara_cuadrado
+C 0x9E49 el byte alto, 256 mas alla
+C 0x9E4E las arcotangentes
+L 0x9E55 prepara_arco
+C 0x9E55 cuantas veces se repite
+L 0x9E56 prepara_arco_otra
+C 0x9E5C de 0 a 32: 45 grados
+C 0x9E60 el seno: media vuelta, desde el medio hacia los lados
+L 0x9E6A prepara_seno
+L 0x9E74 prepara_seno_otra
+C 0x9E74 la otra media, igual
+C 0x9E79 las posturas de los flippers
+C 0x9E7C el borde de la bola, corrido de 0 a 7 puntos
+L 0x9E82 prepara_bola
+C 0x9E82 nueve filas
+L 0x9E87 prepara_bola_fila
+L 0x9E8D prepara_bola_corre
+L 0x9E93 prepara_bola_pon
+C 0x9E93 la columna izquierda
+C 0x9E96 y la derecha
+C 0x9EA6 la mitad de la direccion de la trampa: ver 999C
+C 0x9EAC los puntos en blanco
+C 0x9EBB sin el ruido de las teclas
+C 0x9EBE el letrero de una cifra: una casilla...
+C 0x9EC5 el fondo de los textos, negro
+C 0x9ECB 31 mas alla, la otra, y el final
+C 0x9ED1 el letrero de las bolas
+C 0x9EDB SCREEN 2
+C 0x9EDE sprites de 16 por 16
+C 0x9EE9 los 64 dibujos
+C 0x9EF5 el gancho, con la interrupcion cerrada
+C 0x9EF8 jp 9B10
+B 0x9F02 ===== PREPARAR LA MESA =====
+L 0x9F02 prepara_mesa  Los graficos de la mesa y una partida nueva
+C 0x9F05 cinco trozos de dibujos: largo, destino y bytes
+L 0x9F08 mesa_graficos
+C 0x9F0E un largo de cero: el final
+L 0x9F18 mesa_espejos
+C 0x9F18 los del flipper derecho son los del izquierdo en un espejo
+C 0x9F2F y los de los botones redondos encendidos
+C 0x9F39 las letras A, B y C y las flechas, otra vez con otros colores
+C 0x9F44 a la pantalla, en los tres tercios
+L 0x9F4A mesa_tercio
+C 0x9F5D y los colores
+L 0x9F62 mesa_color_tercio
+L 0x9F6C colores  La tabla de colores, encogida: 5n c a b son c + 256 n parejas a b
+C 0x9F6D 2 KB
+L 0x9F73 colores_byte
+C 0x9F75 ya
+C 0x9F79 una pareja repetida?
+L 0x9F85 colores_pareja
+C 0x9F87 los grupos de 256
+C 0x9F8B y los sueltos
+C 0x9F8E los dos bytes
+L 0x9F94 colores_repite
+L 0x9FA7 partida_nueva
+C 0x9FA7 en la RAM, unas casillas chocan con otra forma de la que se ve
+C 0x9FB2 la demostracion?
+C 0x9FBC empieza el 1
+C 0x9FC1 los puntos, a cero
+C 0x9FCA uno o dos
+C 0x9FCE tres bolas para el 2, si juega
+C 0x9FD1 y tres para el 1
+L 0x9FD6 marcadores
+C 0x9FD6 el fondo del marcador
+C 0x9FE1 los letreros
+C 0x9FEA el record
+C 0x9FED los puntos del 2
+C 0x9FF6 hay jugador 2?
+C 0x9FF8 no: en blanco
+L 0x9FFE marcadores_1
+L 0xA002 mesa_nueva  La mesa como al principio, para cada bola
+C 0xA003 los relojes, parados
+C 0xA011 los mandos de la demostracion
+C 0xA017 ni una letra encendida
+C 0xA020 el hoyo, a 1.000
+C 0xA023 sin EXTRA
+C 0xA026 los flippers, abajo
+C 0xA029 el bono
+C 0xA036 la diana que sube, a 1.000
+C 0xA039 el multiplicador, a 1
+C 0xA03C y el bono, a 1
+C 0xA042 los cinco sitios que retienen la bola
+C 0xA04D las tres frutas
+C 0xA058 la pantalla de abajo
+C 0xA05D que empieza en la fila 60
+C 0xA062 los 32 sprites
+L 0xA06E mesa_sprite
+C 0xA070 el alto en la mesa, de dos bytes
+C 0xA076 por 32
+C 0xA07C la fila
+C 0xA080 y los puntos que sobran
+C 0xA086 la columna
+C 0xA08C el dibujo
+C 0xA092 el color
+C 0xA09B la mesa, llena de pared
+C 0xA0A8 las 86 filas
+C 0xA0AB desde la columna 2
+L 0xA0B0 mesa_fila
+C 0xA0B1 dieciocho casillas
+L 0xA0B3 mesa_casilla
+C 0xA0B4 un 0 lleva detras cuantos huecos
+L 0xA0BA mesa_huecos
+L 0xA0C3 mesa_una
+C 0xA0C3 un 1 es un hueco solo
+L 0xA0C7 mesa_pon
+L 0xA0CA mesa_casilla_otra
+C 0xA0CC la pared que separa el carril de lanzar
+C 0xA0D0 y el carril
+C 0xA0D3 a la fila siguiente
+C 0xA0DC los siete botones, apagados
+L 0xA0DE mesa_boton
+C 0xA0E9 el tejado
+C 0xA0F2 el de la pantalla 3
+C 0xA0FB el muelle
+C 0xA104 hasta aqui, lo que se ve es lo que choca: el mapa es una copia
+C 0xA10F las letras, que ya no chocan
+C 0xA118 las de la pantalla 3
+C 0xA121 "SCORE" y sus ceros
+C 0xA12B el valor del hoyo
+C 0xA12E el marcador de la diana que sube
+C 0xA137 las tres ventanas
+C 0xA152 "CLOSE TO THE EDGE"
+C 0xA15B los dos flippers
+L 0xA15E mesa_flipper
+C 0xA15F abajo
+C 0xA169 los letreros de A, B y C, apagados
+C 0xA16C el hoyo, cerrado
+C 0xA16F todas las dianas, en pie
+C 0xA175 el hoyo de la izquierda, hacia abajo
+C 0xA178 la puerta, cerrada
+C 0xA17B a la pantalla
+C 0xA181 las casillas con premio, en el mapa
+L 0xA184 mesa_clave
+C 0xA185 el final
+C 0xA18E dos de las direcciones, 9B1D y 9BA5, son del propio programa: en la ROM no pasa nada, y en RAM lo estropean
+L 0xA191 mesa_lista
+C 0xA194 1 jugando, y 0 en la demostracion
+C 0xA198 el marcador empieza a parpadear
+C 0xA19E la bola, en el carril
+B 0xA64E ===== EL SONIDO =====
+B 0xA64E Un solo sonido a la vez, para las tres voces. Es una lista de ordenes: 40-FF, nota (voz y numero); 00-1F, esperar esos cuadros (1F, los de EEB2); 2r v, el registro r del PSG; 30-32, sube o baja el volumen de una voz; 33, saltar; 34 y 35, llamar y volver; 36 y 37, repetir; 38, 3A y 3C, sube o baja el tono de una voz; 3D, el final.
+L 0xA64E calla
+C 0xA655 el ultimo, ninguno
+C 0xA659 cualquier sonido puede entrar
+L 0xA65D suena  El sonido A (negativo, ninguno), si no hay otro mas importante
+C 0xA660 FF en la demostracion
+C 0xA664 CAPS encendida?
+C 0xA668 jugando, o sin CAPS
+C 0xA66A demostracion con CAPS: silencio
+L 0xA66C suena_ya
+C 0xA66D el del muelle?
+C 0xA671 cuanto dura
+L 0xA675 suena_prioridad
+C 0xA678 su importancia: el numero menor manda
+C 0xA680 suena otro mas importante
+C 0xA681 desde ahora, este
+C 0xA685 los menos importantes, de 30 en adelante, son los que duran: no vuelven a empezar si ya suenan
+C 0xA689 es el mismo que ya suena?
+L 0xA68E suena_empieza
+C 0xA694 donde empieza
+C 0xA69B la interrupcion no debe verlo a medias
+C 0xA6A0 la pila de las repeticiones
+C 0xA6A6 en el cuadro que viene
+D 0xA6AD 0xA6EF t_sonidos  Los 33 sonidos
+F 0xA6AD w8
+D 0xA6EF 0xA710 t_importancia  Lo que manda cada uno: el numero menor, mas
+F 0xA6EF 11
+L 0xA710 toca  Desde la interrupcion
+C 0xA713 suena algo?
+C 0xA717 nada: puede entrar cualquiera
+L 0xA720 toca_espera
+C 0xA720 un cuadro menos
+C 0xA722 por donde va
+C 0xA725 su pila
+L 0xA729 toca_orden
+C 0xA72A 40 o mas: una nota
+C 0xA72E la voz
+C 0xA731 sus dos registros
+C 0xA734 la nota
+C 0xA73B su periodo
+C 0xA741 el byte bajo
+C 0xA747 y el alto
+L 0xA74E toca_no_nota
+C 0xA74F 20 a 3F?
+C 0xA754 1F: lo que diga EEB2
+L 0xA75B toca_pausa
+C 0xA75B los cuadros de espera
+C 0xA766 dura un numero contado de ordenes?
+C 0xA76D se acabo
+L 0xA773 toca_registro
+C 0xA778 2r: el registro r
+L 0xA782 toca_final_quiza
+C 0xA784 el final
+C 0xA786 las tres voces, cerradas
+L 0xA790 toca_salta_quiza
+C 0xA794 sigue en otra parte
+L 0xA79B toca_llama_quiza
+C 0xA79F la direccion
+C 0xA7A4 guarda por donde iba
+L 0xA7B2 toca_vuelve_quiza
+C 0xA7B6 por donde iba
+L 0xA7C3 toca_repite_quiza
+C 0xA7C8 cuantas veces
+C 0xA7CD las que diga EEB2
+L 0xA7D0 toca_repite
+C 0xA7D1 donde vuelve
+C 0xA7D7 y cuantas quedan
+L 0xA7E3 toca_otra_vez_quiza
+C 0xA7E7 una menos
+C 0xA7EC desde el principio
+L 0xA7F5 toca_repetido
+C 0xA7F5 ya: tres bytes fuera de la pila
+L 0xA7FF toca_volumen_quiza
+C 0xA805 los registros 8, 9 y 10
+C 0xA808 lo que tiene
+C 0xA80E mas o menos
+C 0xA812 cero como poco
+L 0xA813 toca_volumen
+C 0xA817 16 es la envolvente
+L 0xA819 toca_volumen_pon
+L 0xA822 toca_tono
+C 0xA822 la voz
+C 0xA825 su periodo
+C 0xA831 con signo
+L 0xA839 toca_tono_suma
+C 0xA83E el byte bajo
+C 0xA844 y el alto
+D 0xA84B 0xA8CB t_notas  El periodo de cada nota: 64 palabras. La 0 y las ultimas son mudas
+F 0xA84B w8
+B 0x8A8A ===== TABLAS DE LOS CHOQUES =====
+D 0x8A8A 0x8A93 filas_borde  Donde empieza cada fila en la lista siguiente
+F 0x8A8A 9
+D 0x8A93 0x8ABB puntos_borde  Los 20 puntos del borde de la bola: columna y numero, fila a fila desde la de abajo
+F 0x8A93 4,4
+D 0x8ABB 0x8ACF lados_borde  Hacia donde se tantea desde cada punto: 0, arriba; 1, abajo; 2, a la izquierda; 3, a la derecha
+F 0x8ABB 20
+D 0x8ACF 0x8AD4 coseno_borde  La columna de cada punto, de 4 a -4: 20 bytes, contando con los de la tabla siguiente
+F 0x8ACF 5
+D 0x8AD4 0x8AE8 seno_borde  Y su alto: la misma tabla, cinco puntos despues
+F 0x8AD4 20
+D 0x8AE8 0x8AEC rectas  La direccion de una pared recta en cada lado
+F 0x8AE8 4
+D 0x8AEC 0x8AF4 bits  Los ocho bits de un byte
+F 0x8AEC 8
+D 0x8AF4 0x8AFC por_18  Donde empieza cada postura de la bola en CCAE
+F 0x8AF4 8
+D 0x8AFC 0x8B0E borde  El borde de la bola: nueve filas de nueve puntos
+F 0x8AFC 2
+D 0x8B0E 0x8B1E pendientes  El angulo de un escalon cada tantos puntos
+F 0x8B0E 16
+D 0x8B1E 0x8B32 pared_minima  El menor angulo que puede tener la pared en cada punto del borde
+F 0x8B1E 20
+D 0x8B32 0x8B46 pared_margen  Y cuanto puede pasarse
+F 0x8B32 20
+D 0x8B46 0x8B5A pared_normal  Si no cabe, este
+F 0x8B46 20
+D 0x8B5A 0x8B62 trozos_boton  Lo que dista cada casilla del boton (40-47) de la primera
+F 0x8B5A 8
+D 0x8B62 0x8B70 sitios_boton  Los siete botones redondos, en el mapa de choques
+F 0x8B62 w7
+D 0x8B70 0x8BA6 sitios_goma  Los 18 trozos de goma, y a cual de las ocho pertenecen
+F 0x8B70 3
+D 0x8BA6 0x8BD3 sitios_diana  Las 15 dianas que se caen, y su grupo
+F 0x8BA6 3
+D 0x8BD3 0x8BDD lados_punta  Para la punta del flipper: angulo menor de..., y cinco bytes despues, hacia donde apartarse
+F 0x8BD3 5
+D 0x8BDD 0x8BF6 fuerza_pala  Lo que empuja el flipper, segun la distancia al eje
+F 0x8BDD 25
+D 0x8BF6 0x8C11 tuerce_pala  Lo que tuerce el tiro, segun la distancia al eje
+F 0x8BF6 27
+D 0x8C11 0x8C26 por_6  Los multiplos de seis
+F 0x8C11 21
+D 0x8C26 0x8C3E ejes_izq  El flipper izquierdo de cada pantalla: columna, alto, lado, columna, y alto de las dos caras
+F 0x8C26 6
+D 0x8C3E 0x8C56 ejes_der  El derecho
+F 0x8C3E 6
+D 0x8C56 0x8C9E posturas  Una cara del flipper en 24 posturas: lo que mide, el alto de la punta y el angulo. Se lee a la vez desde los dos lados
+F 0x8C56 3
+B 0x8C9E ===== LAS ZONAS =====
+D 0x8C9E 0x8CA6 t_zonas  La lista de cada pantalla
+F 0x8C9E w4
+D 0x8CA6 0x8CBB zonas_1  Pantalla 1: bandas de alto (desde, hasta) y la lista de columnas de cada una. FF, el final
+F 0x8CA6 2,w1,2,w1,2,w1,2,w1,2,w1,1
+D 0x8CBB 0x8CD0 zonas_2  Pantalla 2: bandas de alto (desde, hasta) y la lista de columnas de cada una. FF, el final
+F 0x8CBB 2,w1,2,w1,2,w1,2,w1,2,w1,1
+D 0x8CD0 0x8CDD zonas_3  Pantalla 3: bandas de alto (desde, hasta) y la lista de columnas de cada una. FF, el final
+F 0x8CD0 2,w1,2,w1,2,w1,1
+D 0x8CDD 0x8CFE zonas_4  Pantalla 4: bandas de alto (desde, hasta) y la lista de columnas de cada una. FF, el final
+F 0x8CDD 2,w1,2,w1,2,w1,2,w1,2,w1,2,w1,2,w1,2,w1,1
+D 0x8CFE 0x8D0B columnas_1_33  Pantalla 1, alto de 33 a 38: hasta que columna, y que rutina. FF, el final
+F 0x8CFE 1,w1,1,w1,1,w1,1,w1,1
+D 0x8D0B 0x8D1E columnas_3_32  Pantalla 3, alto de 32 a 39: hasta que columna, y que rutina. FF, el final
+F 0x8D0B 1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1
+D 0x8D1E 0x8D25 columnas_4_56  Pantalla 4, alto de 56 a 62: hasta que columna, y que rutina. FF, el final
+F 0x8D1E 1,w1,1,w1,1
+D 0x8D25 0x8D32 columnas_3_64  Pantalla 3, alto de 64 a 66: hasta que columna, y que rutina. FF, el final
+F 0x8D25 1,w1,1,w1,1,w1,1,w1,1
+D 0x8D32 0x8D39 columnas_1_35  Pantalla 1, alto de 35 a 37: hasta que columna, y que rutina. FF, el final
+F 0x8D32 1,w1,1,w1,1
+D 0x8D39 0x8D40 columnas_2_43  Pantalla 2, alto de 43 a 45: hasta que columna, y que rutina. FF, el final
+F 0x8D39 1,w1,1,w1,1
+D 0x8D40 0x8D47 columnas_3_67  Pantalla 3, alto de 67 a 69: hasta que columna, y que rutina. FF, el final
+F 0x8D40 1,w1,1,w1,1
+D 0x8D47 0x8D4E columnas_4_91  Pantalla 4, alto de 91 a 93: hasta que columna, y que rutina. FF, el final
+F 0x8D47 1,w1,1,w1,1
+D 0x8D4E 0x8D55 columnas_1_44  Pantalla 1, alto de 44 a 53: hasta que columna, y que rutina. FF, el final
+F 0x8D4E 1,w1,1,w1,1
+D 0x8D55 0x8D5C columnas_1_166  Pantalla 1, alto de 166 a 175: hasta que columna, y que rutina. FF, el final
+F 0x8D55 1,w1,1,w1,1
+D 0x8D5C 0x8D63 columnas_2_6  Pantalla 2, alto de 6 a 15: hasta que columna, y que rutina. FF, el final
+F 0x8D5C 1,w1,1,w1,1
+D 0x8D63 0x8D6A columnas_4_37  Pantalla 4, alto de 37 a 44: hasta que columna, y que rutina. FF, el final
+F 0x8D63 1,w1,1,w1,1
+D 0x8D6A 0x8D71 columnas_4_38  Pantalla 4, alto de 38 a 45: hasta que columna, y que rutina. FF, el final
+F 0x8D6A 1,w1,1,w1,1
+D 0x8D71 0x8D84 columnas_1_120  Pantalla 1, alto de 120 a 122: hasta que columna, y que rutina. FF, el final
+F 0x8D71 1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1
+D 0x8D84 0x8D8B columnas_2_114  Pantalla 2, alto de 114 a 116: hasta que columna, y que rutina. FF, el final
+F 0x8D84 1,w1,1,w1,1
+D 0x8D8B 0x8D92 columnas_2_130  Pantalla 2, alto de 130 a 132: hasta que columna, y que rutina. FF, el final
+F 0x8D8B 1,w1,1,w1,1
+D 0x8D92 0x8DA5 columnas_4_130  Pantalla 4, alto de 130 a 132: hasta que columna, y que rutina. FF, el final
+F 0x8D92 1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1
+D 0x8DA5 0x8DAC columnas_4_32  Pantalla 4, alto de 32 a 34: hasta que columna, y que rutina. FF, el final
+F 0x8DA5 1,w1,1,w1,1
+D 0x8DAC 0x8DB3 columnas_2_179  Pantalla 2, alto de 179 a 181: hasta que columna, y que rutina. FF, el final
+F 0x8DAC 1,w1,1,w1,1
+D 0x8DB3 0x8DBA columnas_4_48  Pantalla 4, alto de 48 a 50: hasta que columna, y que rutina. FF, el final
+F 0x8DB3 1,w1,1,w1,1
+D 0x8DBA 0x8DC1 columnas_4_136  Pantalla 4, alto de 136 a 151: hasta que columna, y que rutina. FF, el final
+F 0x8DBA 1,w1,1,w1,1
+B 0xA1AA ===== DATOS DE LA MESA =====
+D 0xA1AA 0xA1C2 casillas_izq  Los cuatro dibujos del flipper izquierdo: dos filas de tres casillas
+F 0xA1AA 6
+D 0xA1C2 0xA1DA casillas_der  Los del derecho
+F 0xA1C2 6
+D 0xA1DA 0xA1E2 sitio_izq  Donde va el izquierdo, en cada pantalla
+F 0xA1DA w4
+D 0xA1E2 0xA1EA sitio_der  Y el derecho
+F 0xA1E2 w4
+D 0xA1EA 0xA1F2 pantallas_mesa  Las cuatro pantallas en la mesa que se ve
+F 0xA1EA w4
+D 0xA1F2 0xA1FA pantallas_mapa  Y en el mapa de choques
+F 0xA1F2 w4
+D 0xA1FA 0xA212 muelle_sprites  El muelle en cuatro alturas: alto y dibujo de sus tres sprites
+F 0xA1FA 6
+D 0xA212 0xA23E t_relojes  Las rutinas de los 22 relojes
+F 0xA212 w8
+D 0xA23E 0xA24D let_boton_si  Un boton redondo, encendido
+F 0xA23E 5
+D 0xA24D 0xA25C let_boton_no  Y apagado
+F 0xA24D 5
+D 0xA25C 0xA25F let_a_si  La A encendida
+F 0xA25C 16
+D 0xA25F 0xA262 let_b_si  La B encendida
+F 0xA25F 16
+D 0xA262 0xA269 let_abc_si  A, B y C de la pantalla 1, encendidas
+F 0xA262 16
+D 0xA269 0xA270 let_abc_no  Apagadas
+F 0xA269 16
+D 0xA270 0xA276 let_sueltas  La A y la B apagadas, sueltas. No las senala nadie
+F 0xA270 6
+D 0xA276 0xA27F let_abc3_si  A, B y C de la pantalla 3, encendidas. Los tres ultimos bytes son tambien la C sola (0xA27C)
+F 0xA276 16
+D 0xA27F 0xA288 let_abc3_no  Apagadas
+F 0xA27F 16
+D 0xA288 0xA290 let_abc4_si  Las de la pantalla 4, encendidas
+F 0xA288 16
+D 0xA290 0xA298 let_abc4_no  Apagadas
+F 0xA290 16
+D 0xA298 0xA29C let_a_flecha  La A de la pantalla 3 y su flecha, encendidas
+F 0xA298 16
+D 0xA29C 0xA2A2 let_b_flecha  La B y la suya
+F 0xA29C 16
+D 0xA2A2 0xA2A8 let_c_flecha  La C y la suya
+F 0xA2A2 16
+D 0xA2A8 0xA2B8 let_flechas  Las tres, apagadas
+F 0xA2A8 16
+D 0xA2B8 0xA2C8 giro_molinete  Los cuatro dibujos de cada molinete
+F 0xA2B8 4
+D 0xA2C8 0xA2F0 retienen  Los cinco sitios que retienen la bola: encendido, columna, alto, velocidad de lado y de alto, sonido y puntos
+F 0xA2C8 6,w1
+D 0xA2F0 0xA2F8 let_paso_sube  El paso entre las pantallas 1 y 2: dos flechas hacia arriba
+F 0xA2F0 16
+D 0xA2F8 0xA300 let_paso_baja  Dos flechas hacia abajo
+F 0xA2F8 16
+D 0xA300 0xA308 let_paso_nada  Sin flechas
+F 0xA300 16
+D 0xA308 0xA30E let_hoyo_sube  El hoyo de la izquierda: la flecha de arriba, encendida
+F 0xA308 16
+D 0xA30E 0xA314 let_hoyo_baja  La de abajo
+F 0xA30E 16
+D 0xA314 0xA354 gomas_hinchadas  Los dos sprites de cada goma al golpearla: alto, columna, dibujo y color
+F 0xA314 4
+D 0xA354 0xA357 let_hueco  Una casilla vacia
+F 0xA354 16
+D 0xA357 0xA35A let_pared_hoyo  La que cierra el hoyo de la derecha
+F 0xA357 16
+D 0xA35A 0xA37D grupos_diana  Los cinco grupos de dianas: casilla, cuantas, cada cuantas casillas, donde y su dibujo
+F 0xA35A 3,w2
+D 0xA37D 0xA381 let_dos_dianas  Dos dianas en fila
+F 0xA37D 16
+D 0xA381 0xA386 let_tres_dianas  Tres
+F 0xA381 16
+D 0xA386 0xA389 let_cuatro_dianas  Cuatro en columna: esta y las tres que siguen
+F 0xA386 3
+D 0xA389 0xA392 let_columna_dianas  Tres en columna
+F 0xA389 16
+D 0xA392 0xA39A valores_hoyo  Lo que vale el hoyo de la derecha, en miles
+F 0xA392 8
+D 0xA39A 0xA3C0 let_score  El letrero SCORE y los tres ceros
+F 0xA39A 16
+D 0xA3C0 0xA3C7 let_extra  "EXTRA"
+F 0xA3C0 16
+D 0xA3C7 0xA3D8 let_mil  El marcador de la diana que sube
+F 0xA3C7 16
+D 0xA3D8 0xA3F0 frutas_ini  Las tres ventanas: media fruta, cuantas faltan, por donde va, que fruta, su tira y su sitio
+F 0xA3D8 4,w2
+D 0xA3F0 0xA408 let_frutas  Lo que se ve en cada ventana
+F 0xA3F0 8
+D 0xA408 0xA412 tiras  Las frutas de las tres ventanas: cuatro cada una, desde A408, A40B y A40E. 0, campana; 1, cereza; 2, berenjena
+F 0xA408 10
+D 0xA412 0xA41E casillas_fruta  Las cuatro casillas de cada fruta
+F 0xA412 4
+D 0xA41E 0xA421 colores_borde  El color del borde para cada ventana: verde, rojo y amarillo
+F 0xA41E 3
+D 0xA421 0xA424 sonidos_fruta  El sonido de cada fruta al pararse
+F 0xA421 3
+D 0xA424 0xA430 sonidos_mitad  Seis ruidos, y el de cada mitad de la mesa: boton, goma, molinete, diana, premio y pasillo
+F 0xA424 2
+D 0xA430 0xA437 colores_titulo  Los colores de las letras del titulo, fila a fila: siete, y el octavo es el primero de la tabla siguiente
+F 0xA430 7
+D 0xA437 0xA43F colores_rayas  Los de las rayas del titulo
+F 0xA437 8
+D 0xA43F 0xA443 por_9  Donde empieza el nombre de cada nivel
+F 0xA43F 4
+D 0xA443 0xA44C let_novice  "NOVICE"
+F 0xA443 16
+D 0xA44C 0xA455 let_average  "AVERAGE"
+F 0xA44C 16
+D 0xA455 0xA45E let_expert  "EXPERT"
+F 0xA455 16
+D 0xA45E 0xA466 let_pro  "PRO"
+F 0xA45E 16
+D 0xA466 0xA478 colores_my  Los colores de la M y la V del GAME OVER: por donde y ocho bytes
+F 0xA466 9
+D 0xA478 0xA518 sprites_mesa  Los 32 sprites, con su sitio en la mesa: alto (dos bytes), columna, dibujo y color. El 16 y el 17 son la bola
+F 0xA478 5
+D 0xA518 0xA538 let_flechas_2  Las letras y flechas de la pantalla 2
+F 0xA518 16
+D 0xA538 0xA54B let_tejado  El tejado de la pantalla 1
+F 0xA538 16
+D 0xA54B 0xA557 let_carril  El carril
+F 0xA54B 16
+D 0xA557 0xA55B let_muelle  La cabeza del muelle
+F 0xA557 16
+D 0xA55B 0xA573 cifras  Las dos mitades de cada cifra; la 10 es el aspa, y la 11, nada
+F 0xA55B 2
+D 0xA573 0xA587 let_edge  "CLOSE TO THE EDGE"
+F 0xA573 16
+D 0xA587 0xA612 clave  Las casillas que dan premio, en el mapa de choques: casilla y donde. Las de 9B1D (0xA5B4) y 9BA5 (0xA5E1) son la trampa contra las copias
+F 0xA587 1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1,w1,1
+D 0xA612 0xA64E let_marcadores  PLAYER ONE, PLAYER TWO, HIGH SCORE, BONUS, BALLS y el (C) HAL
+F 0xA612 16
+D 0xA8CB 0xA8EF snd_molinete_1  Sonido 2. Un molinete, en las pantallas 1 y 2
+F 0xA8CB 16
+D 0xA8EF 0xA902 snd_pasillo_1  Sonido 3. Un pasillo, en la 1 y la 2
+F 0xA8EF 16
+D 0xA902 0xA958 snd_muelle  Sonido 4. El muelle; dura segun la fuerza
+F 0xA902 16
+D 0xA958 0xA984 snd_campanas  Sonido 5. Tres campanas
+F 0xA958 16
+D 0xA984 0xA985 snd_silencio  Sonido 0. Nada
+F 0xA984 16
+D 0xA985 0xA99B snd_golpe  Sonido 6. Una goma en la 1 y la 2, y un boton en la 3 y la 4
+F 0xA985 16
+D 0xA99B 0xA9D4 snd_lanza  Sonido 1. La bola sale de donde estaba retenida
+F 0xA99B 16
+D 0xA9D4 0xA9E4 snd_cereza  Sonido 7. Se para en cereza
+F 0xA9D4 16
+D 0xA9E4 0xA9F4 snd_campana  Sonido 8. Se para en campana
+F 0xA9E4 16
+D 0xA9F4 0xAA25 snd_cerezas  Sonido 9. Tres cerezas
+F 0xA9F4 16
+D 0xAA25 0xAA32 snd_flipper  Sonido 10. Un flipper
+F 0xAA25 16
+D 0xAA32 0xAA53 snd_pasillo_2  Sonido 11. Un pasillo, en la 3 y la 4
+F 0xAA32 16
+D 0xAA53 0xAAAE snd_goma_2  Sonido 12. Una goma, en la 3 y la 4
+F 0xAA53 16
+D 0xAAAE 0xAAB2 snd_diana_2  Sonido 13. Una diana, en la 3 y la 4
+F 0xAAAE 16
+D 0xAAB2 0xAAB6 snd_premio_2  Sonido 14. Los premios, en la 3 y la 4
+F 0xAAB2 16
+D 0xAAB6 0xAACF snd_aviso  Sonido 15. El aviso del canal de la izquierda
+F 0xAAB6 16
+D 0xAACF 0xAAF4 snd_boton_1  Sonido 16. Un boton, en la 1 y la 2
+F 0xAACF 16
+D 0xAAF4 0xAB19 snd_cuatro_dianas  Sonido 17. Las cuatro dianas de la pantalla 4
+F 0xAAF4 16
+D 0xAB19 0xAB64 snd_diana_1  Sonido 18. Una diana, en la 1 y la 2
+F 0xAB19 16
+D 0xAB64 0xABA0 snd_abre_puerta  Sonido 19. Una anilla que abre la puerta
+F 0xAB64 16
+D 0xABA0 0xABB3 snd_anilla  Sonido 20. Una anilla con la puerta ya abierta
+F 0xABA0 16
+D 0xABB3 0xABC6 snd_berenjena  Sonido 21. Se para en berenjena
+F 0xABB3 16
+D 0xABC6 0xABD4 snd_canal  Sonido 22. La bola sube por el canal de la izquierda
+F 0xABC6 16
+D 0xABD4 0xABE2 snd_curva  Sonido 23. La bola baja por la curva de la pantalla 2
+F 0xABD4 16
+D 0xABE2 0xAC11 snd_berenjenas  Sonido 25. Tres berenjenas
+F 0xABE2 16
+D 0xAC11 0xAC39 snd_tira_abajo  Sonido 24. El paso tira la bola hacia abajo
+F 0xAC11 16
+D 0xAC39 0xAC67 snd_premio_1  Sonido 26. Los premios, en la 1 y la 2
+F 0xAC39 16
+D 0xAC67 0xAC9D snd_molinete_2  Sonido 27. Un molinete, en la 3 y la 4
+F 0xAC67 16
+D 0xAC9D 0xACC0 snd_gira_fruta  Sonido 28. Las frutas girando
+F 0xAC9D 16
+D 0xACC0 0xACFB snd_bono  Sonido 29. La cuenta del bono
+F 0xACC0 16
+D 0xACFB 0xAD31 snd_bola_mas  Sonido 30. Una bola mas
+F 0xACFB 16
+D 0xAD31 0xAD38 snd_tonos  Lo que llaman casi todos al empezar: las tres voces con tono, y los volumenes
+F 0xAD31 7
+D 0xAD38 0xAD78 snd_game_over  Sonido 32. Fin de la partida
+F 0xAD38 16
+B 0xAD78 ===== LOS DIBUJOS =====
+D 0xAD78 0xAF04 dib_02  Largo, destino y dibujos: casillas 02 a 32, las letras, las cifras del marcador y las casillas del flipper izquierdo
+F 0xAD78 w2,8
+D 0xAF04 0xAF20 dib_40  Largo, destino y dibujos: casillas 40 a 42, un cuarto de los botones redondos
+F 0xAF04 w2,8
+D 0xAF20 0xAF4C dib_46  Largo, destino y dibujos: casillas 46 a 4A, lo de en medio de los botones
+F 0xAF20 w2,8
+D 0xAF4C 0xAFD8 dib_4e  Largo, destino y dibujos: casillas 4E a 5E, letras encendidas, flechas y anillas
+F 0xAF4C w2,8
+D 0xAFD8 0xB4B4 dib_65  Largo, destino y dibujos: casillas 65 a FF, las frutas y las paredes
+F 0xAFD8 w2,8
+D 0xB4B4 0xB4B6 dib_fin  Un largo de cero: no hay mas
+F 0xB4B4 2
+D 0xB4B6 0xB620 col_mesa  Los colores de las 256 casillas, encogidos
+F 0xB4B6 16
+D 0xB620 0xB6B8 dib_choque  Las casillas 26 a 38 como las nota la bola: las puertas y dianas inclinadas, y el hueco de los flippers
+F 0xB620 8
+D 0xB6B8 0xB9B3 mesa  La mesa: 86 filas de 18 casillas. 0 n son n huecos; 1, un hueco
+F 0xB6B8 16
+D 0xB9B3 0xBA17 letras_titulo  Once letras que no usa la mesa: por donde y ocho bytes; un 0 al final. Desde B9D7, la M y la V
+F 0xB9B3 9
+D 0xBA17 0xBC33 dib_titulo  El rotulo, encogido: 0, FE y FF llevan detras cuantos son
+F 0xBA17 16
+D 0xBC33 0xBCEF let_rotulo  ROLLER BALL, en casillas
+F 0xBC33 16
+D 0xBCEF 0xBD05 let_hal  "(C) 1984 HAL LABORATORY"
+F 0xBCEF 16
+D 0xBD05 0xBD8F let_creditos  Los creditos
+F 0xBD05 16
+D 0xBD8F 0xBDC7 let_menu  ONE-PLAYER GAME, TWO-PLAYER GAME y HIT TRIGGER TO START
+F 0xBD8F 16
+D 0xBDC7 0xBDDB let_game_over  GAME OVER, con su hueco alrededor
+F 0xBDC7 16
+D 0xBDDB 0xBFF6 dib_sprites  Los sprites, encogidos: 0 lleva detras cuantos son
+F 0xBDDB 16
+D 0xBFF6 0xBFF9 afo  "AFO". No lo lee nadie
+F 0xBFF6 3
+D 0xBFF9 0xC000 relleno  FF hasta el final
+F 0xBFF9 7
+C 0x8013 desde F2FF hacia abajo
+C 0x8036 la cuenta
+C 0x8042 a salvo: sonar gasta HL
+C 0x8064 la vuelta siguiente
+C 0x806F y sigue la partida
+C 0x8089 los cuadros que le faltan
+C 0x80A3 0 o FF, segun el signo
+C 0x80A6 lo mismo con el alto
+C 0x80AA por dos
+C 0x80AB y por cuatro
+C 0x80B0 sumado a la posicion
+C 0x80B6 por cuatro
+C 0x80BB y sumado
+C 0x80C4 el byte alto: el punto
+C 0x80C8 y el del alto
+C 0x80D5 cada uno se mira una vez
+C 0x80F4 desde el principio, con la bola movida
+C 0x8104 un paso menos
+C 0x810C mas uno: hacia abajo
+C 0x8115 el tope
+C 0x812F el alto, otra vez
+C 0x8137 0: aun no
+C 0x8139 ya se cuenta
+C 0x813E sin velocidad
+C 0x8142 y sigue en la pantalla
+C 0x814D uno menos
+C 0x8151 los del cuadro, hechos
+C 0x8159 la columna, a salvo
+C 0x815E el alto en que empieza
+C 0x816A el alto se conserva
+C 0x816E y por donde va la lista
+C 0x8170 el limite de este tramo
+C 0x8174 el limite, como estaba
+C 0x817A los dos bytes de la rutina
+C 0x8180 la direccion entera
+C 0x8189 la banda siguiente
+C 0x818F lo de este paso, para el que viene
+C 0x81B7 y cuatro mas arriba
+C 0x81C1 en IX, las cuatro casillas
+C 0x81DF y la columna
+C 0x81E5 18 por los puntos que entra
+C 0x81EF la ventana, desde esa fila
+C 0x81F4 a salvo, para la segunda pasada
+C 0x8203 la fila siguiente
+C 0x820B dos veces
+C 0x820F si no ha quedado ninguno
+C 0x8219 41 bytes
+C 0x821D la ultima fila de la bola
+C 0x8223 columna izquierda
+C 0x8229 columna derecha
+C 0x822B y la fila de encima, para luego
+C 0x8231 los 16 puntos
+C 0x8240 hueco: al siguiente
+C 0x8244 B, la fila; C, la columna, tambien aqui
+C 0x8255 lo que entra, en negativo
+C 0x825B no es esta: la siguiente
+C 0x826B de 0 a 7, la de arriba
+C 0x8288 los demas puntos de la fila
+C 0x828B las nueve
+C 0x8293 aqui se dejan los contactos
+C 0x8298 toca en este punto?
+C 0x829F ya estan los 20
+C 0x82A6 el siguiente tambien toca
+C 0x82AE ya esta en la vuelta
+C 0x82B0 veinte menos
+C 0x82C5 la casilla
+C 0x82D1 el byte bajo
+C 0x82D4 y el alto
+C 0x82DC sitio para otro contacto
+C 0x82F1 el punto, de 0 a 19
+C 0x831E 0 y 1 pasan a -1 y +1
+C 0x833E la mascara de esa columna
+C 0x835D sumados
+C 0x836C en la tabla
+C 0x8371 al reves
+C 0x8373 el lado
+C 0x837E hacia donde iba
+C 0x83C4 el angulo de siempre
+C 0x83D4 de lado
+C 0x83E7 de alto
+C 0x8403 a salvo
+C 0x840F otra vez
+C 0x847B el del cuarto de vuelta
+C 0x84A6 que contacto es
+C 0x84C7 las direcciones van por el byte bajo
+C 0x84CA y si resta, por el alto
+C 0x84E8 y rebota con fuerza
+C 0x850D el reloj 12 la pintara
+C 0x8528 el byte bajo
+C 0x852D y el alto
+C 0x8537 su casilla del mapa, a 0
+C 0x853C y rebota como en una pared
+C 0x8580 el borde en verde, puntos y bono
+C 0x85A4 y queda reforzada
+C 0x85D0 127 al cuadrado menos el suyo
+C 0x85FC las dos, de lado
+C 0x8618 las dos, de alto
+C 0x861B de lado
+C 0x8629 a salvo mientras se busca la otra
+C 0x8656 tantos puntos
+C 0x866D empieza en el borde
+C 0x867B hasta ocho
+C 0x868E los que hay que saltar
+C 0x86B2 hasta ocho
+C 0x86D8 en la tabla de bits
+C 0x86E7 contando el suyo
+C 0x86F6 ahora, los ocho
+C 0x870D hasta el borde de arriba
+C 0x8717 lo mismo con la otra
+C 0x872D otra casilla
+C 0x8749 hasta el borde de abajo
+C 0x8750 el byte alto, mal
+C 0x8756 lo mismo con la otra
+C 0x87B2 la columna, en casillas
+C 0x87BC la fila, en ocho puntos
+C 0x87C8 mas la columna
+C 0x87CF su direccion
+C 0x87EE el alto que las separa
+C 0x87FE menos lo que mide la pala
+C 0x8803 y la columna que las separa
+C 0x8824 el cuadrado de uno
+C 0x8825 mas el del otro
+C 0x8838 la tabla de senos
+C 0x883D entre cuatro
+C 0x8851 izquierdo o derecho?
+C 0x8854 20, para el derecho
+C 0x8856 y -20, para el izquierdo
+C 0x885E de mayor a menor
+C 0x8866 cinco bytes mas alla
+C 0x889B si: ahora, el alto
+C 0x889D mas alla: el siguiente flipper
+C 0x88B3 14 bytes mas alla
+C 0x88B8 el segundo
+C 0x88BE a la derecha es positivo
+C 0x88CC el alto, desde el eje
+C 0x88E9 el alto, desde la cara de abajo
+C 0x88EE el angulo de esa cara
+C 0x8906 positiva
+C 0x891B sin signo
+C 0x893D otra vez juntas
+C 0x8940 y con el tope de 63
+C 0x8972 su velocidad
+C 0x8996 y sigue
+C 0x899B el empujon, otra vez
+C 0x899D las dos partes juntas
+C 0x89BF donde empieza
+C 0x89D1 la lista de la pantalla
+C 0x89E3 los dos bytes, seguidos
+C 0x89EF por donde ha quedado
+C 0x8A1B de donde se copia
+C 0x8A2A cuatro bytes de sitio y ejes
+C 0x8A34 para el otro flipper
+C 0x8A6C 128 menos el angulo: mira hacia abajo
+C 0x8E1A el resto, por dos
+C 0x8E2C 90 grados menos
+C 0x8E4B los dos cuadrados
+C 0x8E4E sumados
+C 0x8E6C ocho bits
+C 0x8E77 el bit siguiente
+C 0x8E7A mas el otro
+C 0x8E92 la tabla
+C 0x8E95 el valor
+C 0x8F61 0 o 1
+C 0x8F69 se ve la mesa parada
+C 0x8F76 los puntos del 1, y detras los del 2
+C 0x8F82 puntos menos record
+C 0x8F8C los tres bytes, desde el mas alto
+C 0x8F96 y el otro jugador
+C 0x8FA7 la tabla de colores
+C 0x8FB4 encima de CLOSE TO THE EDGE
+C 0x8FCF la segunda franja de la pantalla: de la fila 8 a la 15
+C 0x8FDB fila 12
+C 0x8FEC no hay nada pulsado
+C 0x9014 nueve letras por nombre
+C 0x901B fila 12, a la derecha
+C 0x9028 uno?
+C 0x902D la bola, de flecha
+C 0x9044 cambia
+C 0x904B a la derecha?
+C 0x9057 a la izquierda?
+C 0x905E el nuevo
+C 0x9063 la cuenta, cambiada en la pila
+C 0x906C 0
+C 0x906F siguen los 15 segundos
+C 0x9080 y ahora el derecho, hasta el ret
+C 0x9093 el suyo
+C 0x90A0 sin sonar
+C 0x90A3 a pintar
+C 0x90B0 si ya habia sonado
+C 0x90B2 era 0?
+C 0x90D5 la postura en que cambia el dibujo
+C 0x90DF de 0 a 3
+C 0x90E8 32 casillas: una fila
+C 0x90EB por seis
+C 0x90F3 el derecho?
+C 0x90FB de donde sale
+C 0x9115 dos bytes por pantalla
+C 0x913E a la VRAM
+C 0x9143 tres casillas
+C 0x9151 las tres de debajo
+C 0x9159 la siguiente
+C 0x9175 el tope es 0
+C 0x917C se encoge
+C 0x9193 que se oiga algo
+C 0x91A4 ya estirado
+C 0x91A9 un dibujo mas alto
+C 0x91AC a la vista
+C 0x91B4 mas 129
+C 0x91C6 en DE
+C 0x91D0 un byte
+C 0x91D5 cada sprite, cuatro
+C 0x91EB hasta la fila 29
+C 0x91ED menos 32: negativa
+C 0x91FC la fila de arriba
+C 0x91FF la fila en la mesa
+C 0x9219 el nuevo alto
+C 0x9241 otras veinte filas
+C 0x9246 de 0 a 3
+C 0x926A la fila, para los sprites
+C 0x9274 en la mesa
+C 0x9278 en la pantalla, tambien
+C 0x927F HL, la mesa
+C 0x928C 32 en cada una
+C 0x929B sus atributos
+C 0x92A5 que fila
+C 0x92BA y por debajo
+C 0x92CC cuatro bytes por sprite
+C 0x92D0 los 32
+C 0x92EF la direccion
+C 0x92F9 el siguiente
+C 0x92FD ya estan
+C 0x9329 como las demas
+C 0x9375 el escalon
+C 0x93B6 0: cerrada
+C 0x93CB mientras parpadean, nada
+C 0x9464 el bit de la letra
+C 0x9469 mas las que habia
+C 0x9518 la velocidad del giro
+C 0x9550 el ruido del molinete
+C 0x9557 lo que va sumado
+C 0x9579 la tabla de sprites
+C 0x95EB guardado
+C 0x95FC sumados
+C 0x9604 el 1?
+C 0x9608 o el 2?
+C 0x9615 el sonido
+C 0x969E ocho bytes por goma
+C 0x96CE uno menos
+C 0x96DD y los puntos
+C 0x9700 una diana
+C 0x974D despues, la direccion
+C 0x9756 la siguiente
+C 0x9759 todas
+C 0x975C el puntero al dibujo
+C 0x9797 la tabla
+C 0x97D8 y a pintarla
+C 0x980B y a pintarlo
+C 0x981E la ventana, a salvo
+C 0x9829 E2FA mas la ventana
+C 0x982D ocho bytes por ventana
+C 0x9838 de 0 a 7
+C 0x9875 vuelta a la primera
+C 0x9883 su direccion
+C 0x98C6 los tres relojes
+C 0x9930 de indice
+C 0x9957 el sonido de los premios
+C 0x9988 el blanco
+C 0x99AC el primero y el tercero
+C 0x99B0 45 bytes mas alla
+C 0x99B4 y el otro par
+C 0x99B7 en su sitio
+C 0x99E0 la primera pantalla
+C 0x99FE el rotulo
+C 0x9A07 por debajo quedan las letras
+C 0x9A0B los datos, a salvo
+C 0x9A18 otra vez FF
+C 0x9A1E la tabla de colores
+C 0x9A2C 66 casillas
+C 0x9A3A al tercio siguiente
+C 0x9A41 0, la casilla vacia
+C 0x9A51 fila 0, columna 5
+C 0x9A5A fila 23
+C 0x9A66 no hay mas dibujos
+C 0x9A84 uno menos
+C 0x9ACE dos sonidos por ruido
+C 0x9ADC en la tabla
+C 0x9AFC su sitio
+C 0x9B0A todavia no
+C 0x9B2F para la proxima
+C 0x9B3F 0 o 2
+C 0x9B5D dos teclas
+C 0x9B87 de la vez anterior
+C 0x9B93 A, el que sea
+C 0x9B9B otro
+C 0x9BB3 en la mesa
+C 0x9BC5 32 bytes por fila
+C 0x9BD6 768 casillas
+C 0x9BDB la tabla de nombres
+C 0x9BE3 cuantas
+C 0x9BF4 lo que salta
+C 0x9BFB en las dos
+C 0x9C09 cuantas
+C 0x9C18 y se queda para la proxima
+C 0x9C24 mas los dos de abajo
+C 0x9C2A los dos de en medio
+C 0x9C30 y lo que se lleva
+C 0x9C3C que se vea
+C 0x9C47 se ve o no
+C 0x9C5D igual que los de un jugador
+C 0x9C68 su sitio en la pantalla
+C 0x9C6B los del 2
+C 0x9C7B HL, D y E: las seis cifras
+C 0x9C8B el primero
+C 0x9CA2 un cero
+C 0x9CAE la mitad de abajo
+C 0x9CB6 la de arriba
+C 0x9CD7 los ceros de delante, en blanco
+C 0x9CFE fila 16
+C 0x9D11 suena mientras dura la cuenta
+C 0x9D1F los que quedan
+C 0x9D2A al marcador
+C 0x9D55 una vuelta menos
+C 0x9D62 su cifra
+C 0x9D7D las siete mitades de arriba, y detras las siete de abajo
+C 0x9D99 la cifra de la izquierda
+C 0x9DA0 y la de la derecha
+C 0x9DBB la de arriba
+C 0x9DC0 siete mas alla
+C 0x9DD1 donde toca
+C 0x9DD6 A' lleva la cuenta de las filas
+C 0x9DDB siete
+C 0x9DE5 32 casillas
+C 0x9E11 los 32
+C 0x9E22 ocho puntos
+C 0x9E29 el byte, del reves
+C 0x9E40 el numero
+C 0x9E42 por si mismo
+C 0x9E47 el bajo
+C 0x9E5A el angulo siguiente
+C 0x9E6A el mismo valor
+C 0x9E6B a un lado
+C 0x9E6C y al otro
+C 0x9E7E ocho posturas
+C 0x9E90 un punto a la izquierda
+C 0x9EA3 de la ultima a la primera
+C 0x9EC1 que vale uno
+C 0x9EF2 lo que ocupan en la ROM
+C 0x9F0A cuantos bytes
+C 0x9F10 donde
+C 0x9F14 copiados
+C 0x9F1E 13 casillas
+C 0x9F29 tres
+C 0x9F48 tres veces
+C 0x9F53 2 KB
+C 0x9F6F el final
+C 0x9F81 a la VRAM
+C 0x9FBB cero
+C 0x9FD8 toda la pantalla
+C 0x9FE4 desde la columna 24
+C 0xA00C veintidos
+C 0xA096 uno detras de otro
+C 0xA09E con pared
+C 0xA0AE las filas de la mesa
+C 0xA0B8 cuantos
+C 0xA0D7 doce casillas mas
+C 0xA10D 96 filas
+C 0xA18D en el mapa
+C 0xA1A3 su columna
+C 0x8225 la misma fila, en la otra columna: 16 bytes mas alla
+C 0x8271 la columna, entre ocho
+C 0x82C9 29 mas alla esta su casilla
+C 0x82EB la lista de CC5D
+C 0x8382 parada, 1
+C 0x838A y a la derecha, FF
+C 0x8398 0 y 1 pasan a -1 y +1
+C 0x8497 pasa de media vuelta?
+C 0x84D2 esta?
+C 0x84D6 y el alto
+C 0x84FF esta?
+C 0x8503 y el alto
+C 0x85D3 3F, el byte alto de 127 al cuadrado
+C 0x8648 en vertical?
+C 0x864D a la izquierda?
+C 0x8660 lo que queda hasta ocho
+C 0x8690 a salvo
+C 0x8694 el dibujo se llena por la izquierda
+C 0x8699 los que quedan, mas este
+C 0x86AD uno mas
+C 0x86C9 el bit de lo de fuera
+C 0x8703 se acaba en pared
+C 0x8705 la fila de encima, en los dos dibujos
+C 0x8709 14 como mucho
+C 0x871B el mismo `sbc a,a`
+C 0x8742 a las otras cuentas
+C 0x8744 14 como mucho
+C 0x8757 el mismo `adc a,a`
+C 0x875F el dibujo de la casilla de fuera
+C 0x8771 la casilla de la pared
+C 0x8776 ocho bytes por dibujo
+C 0x877D la fila de la pared en HL
+C 0x877E y la de fuera en DE
+C 0x87A2 ocho filas
+C 0x8815 los dos sin signo
+C 0x8849 a menos de 20 de la horizontal?
+C 0x8860 hasta el primero que sea menor o igual
+C 0x88C0 y para las otras cuentas, tambien
+C 0x8911 lo que sobra hasta 96
+C 0x8A32 el siguiente
+C 0x8A5D el alto por debajo del eje es negativo
+C 0x8A80 veintiuna
+C 0x8A85 el contrario
+C 0x8DC6 la columna, positiva
+C 0x8DCC y el alto
+C 0x8DD9 el segundo cuadrado, su byte alto
+C 0x8DE9 el byte bajo
+C 0x8DEC y el alto
+C 0x8DF3 la mitad de paso
+C 0x8DFC la mitad de paso
+C 0x8E04 E en el bit 0 y L en el 1
+C 0x8E41 45 grados
+C 0x8E53 menos de 128
+C 0x8E58 siempre positivo
+C 0x8E64 ya lo es
+C 0x8E82 el complemento
+C 0x8E8C D trae el signo
+C 0x8F4F el 0 es que no le quedan a ninguno
+C 0x8F84 cifra a cifra
+C 0x8F92 encima del record
+C 0x8FF0 900
+C 0x9050 ya es el mas dificil
+C 0x90B4 ya sonaba: nada
+C 0x90BB 10, el flipper
+C 0x90C2 la direccion, para la postura
+C 0x910B con acarreo
+C 0x912F las de abajo
+C 0x9180 un cuadro
+C 0x91BD mitad mas cuarto: de seis en seis
+C 0x91E5 entre ocho
+C 0x923D no queda ninguna
+C 0x924F la direccion
+C 0x925A la direccion
+C 0x926C por 32
+C 0x928E al otro lado: la VRAM
+C 0x92AE no es la bola
+C 0x92F4 con A y DE puestos
+C 0x930D el sitio
+C 0x9318 el golpe del boton
+C 0x93FF en la 3
+C 0x9402 encendida
+C 0x9408 la flecha
+C 0x9411 y en la 4
+C 0x9414 encendida
+C 0x943B en la 3
+C 0x943E encendida
+C 0x9444 la flecha
+C 0x944D y en la 4
+C 0x9450 encendida
+C 0x94BA el tramo 1 es el de mas a la izquierda
+C 0x9543 entre 16
+C 0x9570 el tercer byte de su sprite
+C 0x965B pintado
+C 0x969F por ocho
+C 0x96F6 uno de bono
+C 0x96F9 su musica
+C 0x9732 las de arriba
+C 0x9735 y las de las letras
+C 0x9744 el dibujo de la diana
+C 0x974E el primer sitio
+C 0x975E la direccion
+C 0x97F5 a su derecha
+C 0x97F8 debajo
+C 0x97FB y debajo a la derecha
+C 0x989A dos por fruta
+C 0x989E y dos casillas por mitad
+C 0x98A6 la primera casilla
+C 0x98AB la segunda
+C 0x98BD la ventana entera
+C 0x9969 el sonido de los premios
+C 0x9A0C para la segunda vez
+C 0x9A6C la tabla
+C 0x9A8D C, el byte
+C 0x9AB1 hasta que se acaba la ROM
+C 0x9ABF las veces que diga C
+C 0x9ACB por donde sigue
+C 0x9B56 C, que mando
+C 0x9BBC C, el puerto
+C 0x9BC7 por 32
+C 0x9BCC la posicion
+C 0x9BE4 B, cuantas
+C 0x9BE7 y tambien en C, para el salto
+C 0x9BF6 con acarreo
+C 0x9BFF HL, la VRAM: mas las pintadas y el salto
+C 0x9C05 cuantas
+C 0x9C26 guardadas
+C 0x9C2C guardadas
+C 0x9C76 las cifras bajas
+C 0x9C93 la decena
+C 0x9C98 pintada
+C 0x9C9C la siguiente posicion
+C 0x9CEC dos bytes por cifra
+C 0x9CF8 la mitad de abajo
+C 0x9D3F ha dado la vuelta a los bits altos?
+C 0x9D44 dos menos
+C 0x9D82 las dos primeras
+C 0x9D88 las de en medio
+C 0x9D8E y las ultimas
+C 0x9D94 y su mitad de abajo
+C 0x9D9D pintada
+C 0x9DB1 A55B mas el doble
+C 0x9E20 el dibujo
+C 0x9E2C otro byte
+C 0x9E6E hacia delante
+C 0x9E71 y hacia atras
+C 0x9E87 cuantas veces hay que correrla
+C 0x9E9E deja sitio a la segunda columna
+C 0x9EB6 un hueco
+C 0x9F58 al tercio siguiente
+C 0x9F63 los 256 colores
+C 0x9F8F el segundo byte, en A'
+C 0x9F9C los dos, por turnos
+C 0x9FA0 otros 256
+C 0xA072 primero el byte alto
+C 0xA07B el bajo, a salvo
+C 0xA082 guardados
+C 0xA0BC una casilla menos en la fila
+C 0xA0C0 el djnz de abajo resta otra
+C 0xA0E0 a oscuras
+C 0xA0E4 de dos en dos
+C 0xA161 abajo
+C 0xA18A la direccion
+C 0xA698 su direccion
+C 0xA736 dos bytes por nota
+C 0xA76A 0: no cuenta
+C 0xA795 la direccion
+C 0xA7A0 a donde va
+C 0xA7AA dos bytes de pila
+C 0xA7BA por donde iba
+C 0xA7DA tres bytes de pila
+C 0xA7F9 y la orden siguiente
+C 0xA834 con su signo
+C 0xA83A el nuevo periodo
+C 0x803F el aviso
+C 0x8083 los pasos que faltan en este cuadro
+C 0x80B7 el alto siguiente, con fraccion
+C 0x80C9 el alto del que salio
+C 0x80EA el alto del que salio
+C 0x8116 la nueva velocidad
+C 0x813F la nueva velocidad
+C 0x8153 esta en una zona?
+C 0x8196 esta en una zona?
+C 0x81A5 la ventana, un byte mas alla
+C 0x81C3 la ventana de casillas
+C 0x81CD a la ventana
+C 0x81D3 a la ventana
+C 0x81D9 a la ventana
+C 0x82E4 el contacto que toca
+C 0x82FD el lado de la pared
+C 0x830B el punto tocado, columna
+C 0x832C el punto de mas alla, columna
+C 0x8346 hacia donde se cuenta
+C 0x834D hacia donde se cuenta
+C 0x838C la direccion de la pared
+C 0x83B2 la direccion de la pared
+C 0x83C5 la direccion de la pared
+C 0x83C9 0, pared; 1, pala; 2, punta; 3, punta en marcha
+C 0x83FA la nueva velocidad
+C 0x8407 hacia donde va la bola
+C 0x8414 el angulo contra la pared
+C 0x841D la velocidad
+C 0x843C la nueva velocidad
+C 0x8452 ahi se queda
+C 0x845B la nueva velocidad
+C 0x8465 la velocidad
+C 0x8471 la parte contra la pared
+C 0x847E la velocidad
+C 0x8484 la parte a lo largo
+C 0x848F hacia fuera de la pared
+C 0x849E a lo largo de la pared
+C 0x8565 la velocidad
+C 0x858D el angulo contra la pared
+C 0x85AB los relojes
+C 0x85B9 la parte contra la pared
+C 0x85BE la parte contra la pared
+C 0x85E0 la parte contra la pared
+C 0x85E9 la parte contra la pared
+C 0x85F0 a lo largo de la pared
+C 0x85F6 la parte a lo largo
+C 0x8605 la parte contra la pared
+C 0x860C a lo largo de la pared
+C 0x8612 la parte a lo largo
+C 0x8622 el punto de mas alla, alto
+C 0x862D el punto de lado, guardado
+C 0x8631 el punto de la casilla, de alto
+C 0x8634 el punto de alto, en la casilla de fuera
+C 0x863A el punto tocado, alto
+C 0x8668 sus dibujos
+C 0x869E sus dibujos
+C 0x86DA el bit de la pared
+C 0x86EB el punto de alto, en la casilla de fuera
+C 0x86EE el punto de la casilla, de alto
+C 0x86F3 sus dibujos
+C 0x86FB el bit de la pared
+C 0x8725 el punto de alto, en la casilla de fuera
+C 0x8728 el punto de la casilla, de alto
+C 0x8735 el bit de la pared
+C 0x8766 los dibujos de las casillas
+C 0x8787 los dibujos de las casillas
+C 0x878B el punto de la casilla, de alto
+C 0x879E los dibujos de las casillas
+C 0x87AB el punto de la casilla, de lado
+C 0x87B8 el punto de la casilla, de alto
+C 0x87DC donde esta
+C 0x8858 la direccion de la pared
+C 0x8867 el lado de la pared
+C 0x886D el flipper que golpeo se movia?
+C 0x8876 0, pared; 1, pala; 2, punta; 3, punta en marcha
+C 0x887D el flipper que golpeo se movia?
+C 0x8884 donde esta
+C 0x88D0 izquierdo o derecho
+C 0x88E2 el lado de la pared
+C 0x88E6 donde esta
+C 0x88F7 multiplicados
+C 0x88FF multiplicados
+C 0x8923 el empujon del flipper
+C 0x8928 0, pared; 1, pala; 2, punta; 3, punta en marcha
+C 0x894F la direccion de la pared
+C 0x8965 hacia donde va la bola
+C 0x8969 la direccion de la pared
+C 0x8975 la velocidad
+C 0x89AA la velocidad
+C 0x89B0 la parte a lo largo
+C 0x89B5 la parte a lo largo
+C 0x89CC de donde se copia
+C 0x89D7 de donde se copia
+C 0x89F8 los dos flippers
+C 0x89FB un puntero de paso
+C 0x8A1F un puntero de paso
+C 0x8A24 de donde se copia
+C 0x8A3C las posturas del izquierdo
+C 0x8A3F las del derecho
+C 0x8E09 sin signo
+C 0x8E48 sin signo
+C 0x8E5F sin signo
+C 0x8E9C la columna de la bola
+C 0x8E9F el alto de la bola
+C 0x8EA4 la columna de la bola, con fraccion
+C 0x8EA7 la columna siguiente, con fraccion
+C 0x8EAA el alto de la bola, con fraccion
+C 0x8EAD el alto siguiente, con fraccion
+C 0x8EB2 la columna de la bola
+C 0x8EB6 el alto de la bola
+C 0x8EBA la columna siguiente, con fraccion
+C 0x8EBD la columna de la bola, con fraccion
+C 0x8EC0 el alto siguiente, con fraccion
+C 0x8EC3 el alto de la bola, con fraccion
+C 0x8EC7 la velocidad de lado
+C 0x8ECA la velocidad de alto
+C 0x8ED0 la velocidad de lado
+C 0x8ED4 la velocidad de alto
+C 0x8F39 0, partida; FF, demostracion
+C 0x8FE5 un cuadro
+C 0x8FF7 0, partida; FF, demostracion
+C 0x8FFB la direccion de antes
+C 0x903E 0, un jugador; 1, dos
+C 0x9046 el nivel
+C 0x9078 un puntero de paso
+C 0x9140 un puntero de paso
+C 0x9161 las pantallas que faltan por subir
+C 0x91C7 los atributos de los sprites
+C 0x9203 la fila del brillo
+C 0x920C los puntos que sobran
+C 0x921A ahi se queda
+C 0x921F la fila que hay arriba en la pantalla
+C 0x9243 la pantalla, de 0 a 3
+C 0x9253 donde empieza la pantalla en el mapa
+C 0x925E las zonas de la pantalla
+C 0x9265 la fila que hay arriba en la pantalla
+C 0x9275 la tabla de nombres
+C 0x9337 solo al entrar en la zona
+C 0x9355 al marcador
+C 0x9362 al marcador
+C 0x936A el reloj de A, B y C de arriba
+C 0x93AA solo al entrar en la zona
+C 0x93B0 al marcador
+C 0x93C4 solo al entrar en la zona
+C 0x93F4 solo al entrar en la zona
+C 0x93F7 el reloj de A, B y C de abajo
+C 0x9424 solo al entrar en la zona
+C 0x9430 el desvio: 0, cerrado
+C 0x9433 el reloj de A, B y C de abajo
+C 0x9477 el reloj de A, B y C de abajo
+C 0x9480 la pantalla, de 0 a 3
+C 0x948D al marcador
+C 0x94B6 solo al entrar en la zona
+C 0x94CD solo al entrar en la zona
+C 0x94D3 al marcador
+C 0x94E9 solo al entrar en la zona
+C 0x9521 los datos de los molinetes
+C 0x954B la duracion que ponen otros
+C 0x9568 al marcador
+C 0x9580 solo al entrar en la zona
+C 0x9592 el reloj de la bola de mas
+C 0x95BD solo al entrar en la zona
+C 0x95C2 los cinco sitios que retienen
+C 0x95D7 ahi se queda
+C 0x95E0 la nueva velocidad
+C 0x95E5 los cuadros que sigue retenida
+C 0x95F4 los puntos de salida
+C 0x95F8 los puntos de salida
+C 0x963B el paso, por arriba
+C 0x9665 el paso, por arriba
+C 0x9680 la velocidad del hoyo de la izquierda
+C 0x9684 y su sonido
+C 0x9696 los atributos de los sprites
+C 0x96B5 los atributos de los sprites
+C 0x96E7 las letras encendidas
+C 0x9708 al marcador
+C 0x9715 las dianas en pie: grupo 0
+C 0x971D las dianas de la A
+C 0x9725 las de la B
+C 0x972D las de la C
+C 0x9741 las cuatro de abajo
+C 0x9763 solo al entrar en la zona
+C 0x977D solo al entrar en la zona
+C 0x9780 la velocidad
+C 0x978D el aviso
+C 0x97A4 el reloj de la puerta
+C 0x97B1 donde esta
+C 0x97DA solo al entrar en la zona
+C 0x97E3 el desvio: 0, cerrado
+C 0x9818 la espera entre premios
+C 0x9826 los relojes de las frutas
+C 0x9830 las frutas que faltan
+C 0x9840 al marcador
+C 0x9848 la fruta 1
+C 0x984C la ventana 1
+C 0x9852 la fruta 2
+C 0x9856 la ventana 2
+C 0x985C la fruta 3
+C 0x9860 la ventana 3
+C 0x98EC la espera entre premios
+C 0x98FC al marcador
+C 0x9913 al marcador
+C 0x9937 el reloj del borde
+C 0x994F al marcador
+C 0x9961 al marcador
+C 0x9975 los miles de la diana que sube
+C 0x999C 0, partida; FF, demostracion
+C 0x99E3 la fila que hay arriba en la pantalla
+C 0x99F1 ahi se queda
+C 0x9A04 la de dibujos
+C 0x9A45 la tabla de nombres
+C 0x9A60 la de dibujos
+C 0x9AE1 un cuadro
+C 0x9AE7 los relojes
+C 0x9AEC un cuadro
+C 0x9B06 el aviso de la interrupcion
+C 0x9B10 el aviso de la interrupcion
+C 0x9B19 0, partida; FF, demostracion
+C 0x9B76 la tecla STOP, antes
+C 0x9B81 con que se juega: 0, teclado; 1 y 2, joysticks
+C 0x9C12 el azar
+C 0x9C1B 0, partida; FF, demostracion
+C 0x9C39 el reloj del marcador
+C 0x9C3D el marcador: 0, se ve
+C 0x9C4E donde se pintan
+C 0x9C6E donde se pintan
+C 0x9C73 de quien son los puntos
+C 0x9C82 el nivel
+C 0x9CBC el multiplicador
+C 0x9CC6 0, partida; FF, demostracion
+C 0x9CCB el bono
+C 0x9CD9 las casillas del bono
+C 0x9D07 al marcador
+C 0x9D0C la duracion que ponen otros
+C 0x9D20 el bono
+C 0x9D36 un cuadro
+C 0x9D68 las casillas de las bolas
+C 0x9D71 quien juega: 0 o 1
+C 0x9D77 las bolas del 1 y del 2
+C 0x9DC5 siete blancos y otros siete
+C 0x9DCA las casillas de los puntos
+C 0x9DCD la tabla de nombres
+C 0x9DEE los atributos de los sprites
+C 0x9DF7 su sitio en la VRAM
+C 0x9DFC su sitio en la VRAM
+C 0x9E06 su sitio en la VRAM
+C 0x9E32 los cuadrados
+C 0x9E4F las arcotangentes
+C 0x9E64 los senos
+C 0x9E67 los senos, hacia atras
+C 0x9EA9 media direccion de la trampa
+C 0x9EAF siete blancos y otros siete
+C 0x9EC2 los pasos hasta la gravedad
+C 0x9EC8 el letrero de una cifra: una casilla
+C 0x9ECE el salto a la fila de abajo
+C 0x9ED4 las casillas de las bolas
+C 0x9EEC los dibujos de los sprites
+C 0x9EFE el gancho de la interrupcion
+C 0x9F1B las casillas del flipper derecho
+C 0x9F4E los dibujos de las casillas
+C 0x9F5F la de colores
+C 0x9FAA las casillas 26 en adelante
+C 0x9FB6 las bolas del 1 y del 2
+C 0x9FC4 sus dos cifras altas y las bajas del 2
+C 0x9FC7 los puntos del 2
+C 0x9FD3 las bolas del 1 y del 2
+C 0x9FF2 0, un jugador; 1, dos
+C 0xA006 los relojes
+C 0xA014 los mandos de la demostracion
+C 0xA01A las letras que faltan para el multiplicador
+C 0xA01D el aviso
+C 0xA02C los cuadros desde que se perdio
+C 0xA02F esta en una zona?
+C 0xA032 los cuadros que sigue retenida
+C 0xA045 los cinco sitios que retienen
+C 0xA050 la fruta 1
+C 0xA05A la pantalla, de 0 a 3
+C 0xA05F la fila que hay arriba en la pantalla
+C 0xA065 las filas de los sprites
+C 0xA140 la ventana 2
+C 0xA149 la ventana 3
+C 0xA1A4 ahi se queda
+C 0xA64F los cuadros que faltan
+C 0xA652 cuanto dura el del muelle
+C 0xA656 el sonido que suena
+C 0xA672 cuanto dura el del muelle
+C 0xA67C la importancia del que suena
+C 0xA682 la importancia del que suena
+C 0xA68F el sonido que suena
+C 0xA69C por donde va el sonido
+C 0xA6A3 la pila del sonido
+C 0xA6A8 los cuadros que faltan
+C 0xA710 los cuadros que faltan
+C 0xA719 la importancia del que suena
+C 0xA71C el sonido que suena
+C 0xA758 la duracion que ponen otros
+C 0xA75F por donde va el sonido
+C 0xA762 la pila del sonido
+C 0xA76F los cuadros que faltan

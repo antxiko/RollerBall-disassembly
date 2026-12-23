@@ -1,0 +1,45 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+0x8010   # INIT
+0x9B10   # H.TIMI: 0x9EF5-0x9EFE escriben C3 10 9B en 0xFD9F
+
+# `call 8194`: a la segunda vez seguida en la misma zona no vuelve (inc sp dos veces), pero la primera si.
+# Las zonas del tablero: 0x8C9E da la lista de cada pantalla (alto minimo, alto maximo, puntero) y cada
+# puntero, parejas de columna limite y rutina. Las salta 0x8193. Cada direccion va con sus zonas.
+0x8194   # la llaman las rutinas de abajo con call
+0x9324   # pantalla 1: carril de la izquierda
+0x932B   # pantalla 1: carril del centro
+0x9332   # pantalla 1: carril de la derecha
+0x93AA   # pantallas 3 y 4
+0x93C4   # pantallas 3 y 4
+0x93F4   # pantallas 3 y 4
+0x9424   # pantallas 3 y 4
+0x94B6   # pantalla 1
+0x94CD   # pantalla 2
+0x94DB   # pantalla 1
+0x94DF   # pantalla 2
+0x94E3   # pantalla 3
+0x94E7   # pantalla 4
+0x9580   # pantalla 1
+0x95A5   # pantalla 1
+0x95A8   # pantalla 2
+0x95B7   # pantalla 4, izquierda
+0x95BB   # pantalla 4, derecha
+0x9763   # pantalla 4
+0x977D   # pantalla 2
+0x978B   # pantalla 4
+0x97DA   # pantalla 4
+
+# La tabla de los 22 relojes, en 0xA212; la salta 0x9302.
+0x9303   # relojes 0 a 6
+0x9C42   # reloj 7
+0x951A   # relojes 8 a 11
+0x968D   # reloj 12
+0x97B0   # reloj 13
+0x9848   # reloj 14
+0x9852   # reloj 15
+0x985C   # reloj 16
+0x992E   # reloj 17
+0x993E   # reloj 18
+0x9395   # reloj 19: se salta el xor a de 0x9394
+0x9491   # reloj 20: se salta el xor a de 0x9490
+0x997E   # reloj 21
