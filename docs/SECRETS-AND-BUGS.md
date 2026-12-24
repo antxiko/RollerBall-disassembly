@@ -29,6 +29,18 @@ To find out which way a wall faces, the game counts the unbroken pixels it has o
 
 `tools/fisica.py` repeats both bugs; without them, the ball does not follow the same path.
 
+## The flippers write over themselves
+
+This bug is in the cartridge, but there it cannot be seen. When it moves the flippers, the game uses the same pointer (0xCCA3) for two things: where to note each one's position (`mueve_flippers`, 0x9075) and which table its drawing comes from (0x90FB). If the left one changes drawing, the pointer is left on the table, and the right one's position is written over the drawings (`postura`, 0x89B9).
+
+In ROM that write is lost. In RAM it is not:
+
+![the flippers, spoiled](imagenes/flippers_ram.gif)
+
+*The disk version, without the patch that fixes it.*
+
+HAL ran into it when it put the game onto the 1990 disk [Hal Game Collection Vol. 2](https://antxiko.github.io/HalGameCollection2-disassembly/THE-PROGRAMS.html). It did not change the pointer: it added a patch that writes the drawings again every time the flippers are placed.
+
 ## The score goes round
 
 It is six digits and the fixed zero. Past 9,999,990 it starts again: from 9,999,500, a round bumper leaves 500.

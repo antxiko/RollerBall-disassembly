@@ -29,6 +29,18 @@ Para saber hacia dónde mira una pared, el juego cuenta los puntos seguidos que 
 
 `tools/fisica.py` repite los dos fallos; sin ellos, la bola no va por el mismo sitio.
 
+## Los flippers se escriben encima
+
+Este fallo está en el cartucho, pero ahí no se ve. Al mover los flippers, el juego usa el mismo puntero (0xCCA3) para dos cosas: dónde apunta la postura de cada uno (`mueve_flippers`, 0x9075) y de qué tabla saca su dibujo (0x90FB). Si el izquierdo cambia de dibujo, el puntero se queda en la tabla, y la postura del derecho se escribe encima de los dibujos (`postura`, 0x89B9).
+
+En la ROM esa escritura se pierde. En la RAM, no:
+
+![los flippers, estropeados](../imagenes/flippers_ram.gif)
+
+*La versión en disquete, sin el parche que lo arregla.*
+
+HAL se lo encontró al meter el juego en el disquete [Hal Game Collection Vol. 2](https://antxiko.github.io/HalGameCollection2-disassembly/es/LOS-PROGRAMAS.html), de 1990. No cambió el puntero: añadió un parche que vuelve a escribir los dibujos cada vez que se colocan los flippers.
+
 ## El marcador da la vuelta
 
 Son seis cifras y el cero fijo. Al pasar de 9.999.990 vuelve a empezar: con 9.999.500, un botón redondo deja 500.
